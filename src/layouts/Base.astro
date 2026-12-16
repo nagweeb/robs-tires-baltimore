@@ -7,7 +7,7 @@ import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
 import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import Wordmark from '../components/Wordmark.astro';
 import Icon from '../components/Icon.astro';
-import { business, studio } from '../data/business';
+import { business } from '../data/business';
 import { services } from '../data/services';
 import { INDEXABLE, href } from '../lib/site';
 
@@ -113,8 +113,7 @@ const schema = {
       </div>
       <div class="wrap footer-base">
         <p>&copy; {new Date().getFullYear()} Rob's Tires</p>
-        <p class="concept">Independent design concept. This is not the official website of Rob's Tires, and the business has not approved it. Photos are illustrative and do not show the shop.</p>
-        <p>Website by <a href={studio.url} rel="noopener" target="_blank">{studio.name}</a></p>
+        <p class="concept">Independent design concept. This is not the official website of Rob's Tires, and the business has not approved it.</p>
       </div>
     </footer>
 

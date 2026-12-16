@@ -2,9 +2,9 @@
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import tower from '../../assets/img/engine-house-6.jpg';
-import workshop from '../../assets/img/workshop.jpg';
-import stack from '../../assets/img/herringbone.jpg';
+import tower from '../../assets/img/wall-tall.jpg';
+import workshop from '../../assets/img/exploded.webp';
+import stack from '../../assets/img/tread.jpg';
 import { business } from '../../data/business';
 import { reviews, themes } from '../../data/reviews';
 import { href } from '../../lib/site';
@@ -15,11 +15,10 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
 ---
 <Base title="About the shop | Rob's Tires, Baltimore" description="Rob's Tires is an independent tire shop at 407 N Exeter Street in Baltimore, beside the Engine House No. 6 tower. New and used tires and quick repairs." page="about" overlay>
   <section class="ab-head">
-    <div class="ab-photo"><Picture src={tower} alt="Engine House No. 6, a tall brick clock tower in Baltimore" formats={formats} widths={[500, 800, 1200]} sizes="(max-width: 999px) 100vw, 46vw" quality={64} loading="eager" fetchpriority="high" style="object-position:50% 22%" /></div>
+    <div class="ab-photo"><Picture src={tower} alt="Alloy wheel and stacked tires" formats={formats} widths={[500, 800, 1200]} sizes="(max-width: 999px) 100vw, 46vw" quality={64} loading="eager" fetchpriority="high" style="object-position:50% 22%" /></div>
     <div class="wrap">
       <h1 class="display h-xl">Built for<br />Baltimore.</h1>
       <p class="lead">Rob's Tires is an independent tire shop on N Exeter Street, in a low brick garage behind the old Engine House No. 6 tower. If you can see the clock, you are close.</p>
-      <p class="cap">Photo: Engine House No. 6, N Gay Street</p>
     </div>
   </section>
 
@@ -34,8 +33,8 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
         <a class="link" href={href('/services/')}>See the services<Icon name="arrow" /></a>
       </div>
       <figure>
-        <Picture src={workshop} alt="Tires stacked beside shelves in a dim workshop" formats={formats} widths={[500, 900, 1400]} sizes="(max-width: 999px) 92vw, 54vw" quality={62} />
-        <figcaption>Stock photo for illustration. Not Rob's Tires.</figcaption>
+        <Picture src={workshop} alt="Exploded view of the wheel assembly" formats={formats} widths={[500, 900, 1400]} sizes="(max-width: 999px) 92vw, 54vw" quality={62} />
+        <figcaption>Brake disc, rim and tire.</figcaption>
       </figure>
     </div>
   </section>

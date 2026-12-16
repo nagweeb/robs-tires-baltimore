@@ -3,7 +3,7 @@
  *
  * Markup comes from components/Wheel.astro: a square stage with a rendered poster.
  * The poster matches the opening camera, so the canvas can fade in over it. If WebGL
- * is missing, slow, or fails to load, the poster simply stays.
+ * is unavailable the multi-angle viewer takes over.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -30,8 +30,12 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
 
   let renderer: THREE.WebGLRenderer;
   try {
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
+      ?? canvas.getContext('webgl2', { alpha: true });
+    if (!context) return null;
     renderer = new THREE.WebGLRenderer({
-      canvas, alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
+      context,
+      canvas, alpha: true, antialias: true, powerPreference: 'default',
     });
   } catch {
     stage.dataset.state = 'fallback';
@@ -88,7 +92,7 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   let gltf;
   try {
     gltf = await loader.loadAsync(stage.dataset.model!);
-    await document.fonts.load('40px Anton');
+    await document.fonts.load('40px Anton').catch(() => {});
   } catch {
     renderer.dispose();
     stage.dataset.state = 'fallback';
@@ -121,7 +125,7 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
 
   // moulded lettering, redrawn whenever the size changes
   const strip = document.createElement('canvas');
-  strip.width = small ? 4096 : Math.min(8192, renderer.capabilities.maxTextureSize);
+  strip.width = Math.min(small ? 4096 : 8192, renderer.capabilities.maxTextureSize);
   strip.height = Math.round((strip.width * 180) / 8192);
   const ctx = strip.getContext('2d')!;
   drawLettering(ctx, strip.width, strip.height, formatSize(REF));
@@ -357,7 +361,6 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   reshape();
   root.rotation.y = yaw;
   spin.rotation.z = roll;
-  await renderer.compileAsync(scene, camera).catch(() => {});
   renderer.render(scene, camera);
   stage.dataset.state = 'ready';
 

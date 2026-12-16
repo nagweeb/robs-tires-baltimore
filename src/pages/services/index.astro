@@ -4,8 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Faq from '../../components/Faq.astro';
 import ServiceInfo from '../../components/ServiceInfo.astro';
-import head from '../../assets/img/lug.jpg';
-import balancing from '../../assets/img/balancing.jpg';
+import head from '../../assets/img/sidewall.jpg';
+import balancing from '../../assets/img/wall-wide.jpg';
 import exploded from '../../assets/img/exploded.webp';
 import { business } from '../../data/business';
 import { services } from '../../data/services';
@@ -77,7 +77,7 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
         <ul aria-hidden="true"><li>Brake</li><li>Wheel</li><li>Tire</li></ul>
       </div>
       <ServiceInfo service={mount} wide />
-      <Picture class="inset" src={balancing} alt="Technician in red gloves working at a wheel balancer" {...full} sizes="92vw" />
+      <Picture class="inset" src={balancing} alt="Stacked tires with a mounted wheel" {...full} sizes="92vw" />
     </div>
   </section>
 

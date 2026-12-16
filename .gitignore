@@ -9,3 +9,15 @@ qa/
 CLIENT-APPROVAL.md
 SOURCES.md
 .env.*
+
+# Retired photography
+src/assets/img/new-tires.jpg
+src/assets/img/used-tires.jpg
+src/assets/img/repair.jpg
+src/assets/img/mounting.jpg
+src/assets/img/balancing.jpg
+src/assets/img/workshop.jpg
+src/assets/img/rims.jpg
+src/assets/img/herringbone.jpg
+src/assets/img/lug.jpg
+src/assets/img/engine-house-6.jpg

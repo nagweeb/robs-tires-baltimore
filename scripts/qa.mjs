@@ -256,7 +256,18 @@ for (const [w, h] of Object.entries(widths)) {
   await q.goto(`${url}/`);
   ok(await q.waitForSelector('[data-state=fallback]', { timeout: 8000 }).then(() => true, () => false), 'no WebGL falls back');
   ok(await q.locator('[data-wheel-stage] img').evaluate((i) => i.naturalWidth > 0 && getComputedStyle(i).opacity === '1'), 'fallback image visible');
-  ok(!(await q.locator('.wheel-controls').first().isVisible()), 'controls hidden without 3D');
+  await q.waitForSelector('[data-viewer=angles]');
+  if(await q.locator('[data-wheel=pause]').getAttribute('aria-pressed')==='false') await q.locator('[data-wheel=pause]').click();
+  await q.locator('[data-wheel=reset]').click();
+  await q.locator('[data-wheel=right]').click();
+  await q.waitForFunction(() => document.querySelector('[data-wheel-stage] img').src.endsWith('/angles/-5.webp'));
+  ok(await q.locator('[data-wheel-stage] img').evaluate(i=>i.naturalWidth>0), 'no WebGL turn');
+  await q.locator('[data-wheel=reset]').click();
+  await q.waitForFunction(() => document.querySelector('[data-wheel-stage] img').src.endsWith('/angles/-9.webp'));
+  const rect=await q.locator('[data-wheel-stage] canvas').boundingBox();
+  const x=rect.x+rect.width*.45, y=rect.y+rect.height*.5;
+  await q.mouse.move(x,y); await q.mouse.down(); await q.mouse.move(x+100,y); await q.mouse.up();
+  ok(await q.locator('[data-wheel-stage]').evaluate(el=>Number(el.dataset.yaw)>-.62),'no WebGL drag');
   await c2.close();
 
   const c3 = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });

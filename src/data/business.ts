@@ -45,8 +45,3 @@ export const week: Week = [
  * Example: { '2026-12-25': null, '2026-12-24': [540, 840] }
  */
 export const exceptions: Record<string, [number, number] | null> = {};
-
-export const studio = {
-  name: 'OneMalachite Studios',
-  url: 'https://nagweeb.github.io/onemalachite-studios/web-design/',
-};

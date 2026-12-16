@@ -75,25 +75,90 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   });
 }
 
-// ---- 3D wheel: loads after the page is usable, and only near the viewport
+// Original renders from the same GLB, for browsers without a usable WebGL2 context.
+function turntable(stage: HTMLElement) {
+  if (stage.dataset.viewer) return;
+  stage.dataset.viewer = 'angles';
+  stage.dataset.state = 'fallback';
+  const image = stage.querySelector('img')!;
+  const canvas = stage.querySelector('canvas')!;
+  const controls = stage.querySelector<HTMLElement>('.wheel-controls')!;
+  const bar = controls.cloneNode(true) as HTMLElement;
+  controls.replaceWith(bar);
+  bar.querySelector('[data-wheel="finish"]')?.remove();
+  const pause = bar.querySelector<HTMLButtonElement>('[data-wheel="pause"]')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches, angle = -9, direction = 1, last = 0;
+  const frames = new Map<number, HTMLImageElement>();
+  function show(value: number) {
+    angle = Math.max(-18, Math.min(18, value));
+    const index = Math.round(angle);
+    stage.dataset.yaw = (angle * Math.PI / 45).toFixed(3);
+    let frame = frames.get(index);
+    if (!frame) {
+      frame = new Image();
+      frames.set(index, frame);
+      frame.src = new URL('../angles/' + index + '.webp', new URL(stage.dataset.model!, location.href)).href;
+    }
+    const src = frame.src;
+    const display = () => {
+      if (Math.round(angle) !== index) return;
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.src = src;
+    };
+    if (frame.naturalWidth) display();
+    else frame.onload = display;
+  }
+  function freeze(v: boolean) {
+    paused = v;
+    pause.setAttribute('aria-pressed', String(v));
+    pause.setAttribute('aria-label', v ? 'Play rotation' : 'Pause rotation');
+  }
+  freeze(paused);
+  show(angle);
+  pause.onclick = () => freeze(!paused);
+  motion.addEventListener('change', () => freeze(motion.matches));
+  for (const [name, change] of [['left', -4], ['right', 4], ['reset', 0]] as const) {
+    bar.querySelector<HTMLButtonElement>('[data-wheel="'+name+'"]')!.onclick = () => {
+      freeze(true);
+      show(change ? angle + change : -9);
+    };
+  }
+  canvas.addEventListener('pointerdown', e => {
+    freeze(true);
+    last = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    show(angle + (e.clientX - last) * 48 / canvas.clientWidth);
+    last = e.clientX;
+  });
+  let visible = true;
+  new IntersectionObserver(([entry]) => visible = entry.isIntersecting).observe(stage);
+  setInterval(() => {
+    if (paused || document.hidden || !visible) return;
+    if (angle >= 18 || angle <= -18) direction = angle >= 18 ? -1 : 1;
+    show(angle + direction);
+  }, 210);
+}
+
 const stage = document.querySelector<HTMLElement>('[data-wheel-stage]');
 if (stage) {
-  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   const start = async () => {
-    const test = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (!test || saveData) { stage.dataset.state = 'fallback'; return; }
-    test.getExtension('WEBGL_lose_context')?.loseContext();
+    const canvas = stage.querySelector('canvas')!;
+    canvas.addEventListener('webglcontextlost', () => turntable(stage), {once:true});
     try {
       const { mountWheel } = await import('./wheel.ts');
       const handle = await mountWheel(stage);
-      if (handle) dispatchEvent(new CustomEvent('wheel-ready', { detail: handle }));
-    } catch { stage.dataset.state = 'fallback'; }
+      if (!handle) return turntable(stage);
+      dispatchEvent(new CustomEvent('wheel-ready', { detail: handle }));
+    } catch { turntable(stage); }
   };
-  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 300));
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return;
+  new IntersectionObserver(([entry], io) => {
+    if (!entry.isIntersecting) return;
     io.disconnect();
-    if (document.readyState === 'complete') idle();
-    else addEventListener('load', idle, { once: true });
+    void start();
   }, { rootMargin: '200px' }).observe(stage);
 }
