@@ -6,3 +6,6 @@ dist/
 qa/
 *.blend
 *.blend1
+CLIENT-APPROVAL.md
+SOURCES.md
+.env.*

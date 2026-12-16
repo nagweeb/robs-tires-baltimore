@@ -334,6 +334,16 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   on('left', () => turn(-0.5));
   on('right', () => turn(0.5));
   on('reset', () => { yawGoal = REST.yaw; yawV = 0; stage.dataset.yaw = REST.yaw.toFixed(3); wake(3); });
+  const finish = stage.querySelector<HTMLButtonElement>('[data-wheel="finish"]');
+  const silver = materials.face.color.clone();
+  finish?.addEventListener('click', () => {
+    const graphite = finish.getAttribute('aria-pressed') !== 'true';
+    finish.setAttribute('aria-pressed', String(graphite));
+    finish.title = graphite ? 'Restore silver finish' : 'Preview graphite finish';
+    materials.face.color.copy(graphite ? lin(0.16, 0.165, 0.18) : silver);
+    materials.face.roughness = graphite ? 0.31 : 0.22;
+    wake(0.25);
+  });
   const pauseBtn = stage.querySelector<HTMLButtonElement>('[data-wheel="pause"]');
   const setPaused = (v: boolean) => {
     paused = v;

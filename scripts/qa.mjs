@@ -39,12 +39,20 @@ for (const [w, h] of Object.entries(widths)) {
     const r = await p.evaluate(() => {
       const W = document.documentElement.clientWidth;
       const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      const hero = document.querySelector('.hero');
+      let clash = false;
+      if (hero && W >= 1000) {
+        // the tire starts about 16% into its square stage
+        const s = hero.querySelector('.wheel').getBoundingClientRect();
+        clash = [...hero.querySelectorAll('h1 span, .hero-copy .lead, .hero-copy .btn')].some((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right > s.left + s.width * 0.18; });
+      }
       const footer = document.querySelector('.footer-base').getBoundingClientRect();
       const bar = document.querySelector('.action-bar');
       return {
         overflow: document.documentElement.scrollWidth - W,
         wide: [...document.querySelectorAll('main h1, main h2, main p, main a.btn, main button, main select, main table')].filter((e) => seen(e) && !e.closest('.svc-nav') && (e.getBoundingClientRect().right > W + 1 || e.getBoundingClientRect().left < -1)).map((e) => e.className || e.tagName),
         broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && seen(i)).map((i) => i.currentSrc),
+        clash, clipped: [...document.querySelectorAll('.seg > div, .btn')].filter((e) => seen(e) && e.scrollWidth > e.clientWidth + 1).length,
         h1: document.querySelectorAll('h1').length,
         noindex: document.querySelector('meta[name=robots]')?.content,
         concept: document.querySelector('.concept').textContent.includes('not the official website'),
@@ -58,6 +66,8 @@ for (const [w, h] of Object.entries(widths)) {
     ok(r.overflow <= 0, `${tag} no horizontal overflow (${r.overflow})`);
     ok(!r.wide.length, `${tag} nothing cut off: ${r.wide}`);
     ok(!r.broken.length, `${tag} images load: ${r.broken}`);
+    ok(!r.clash, `${tag} hero text clear of the wheel`);
+    ok(!r.clipped, `${tag} no clipped controls`);
     ok(r.h1 === 1, `${tag} one h1`);
     ok(r.noindex === 'noindex, nofollow', `${tag} noindex`);
     ok(r.concept, `${tag} concept notice`);
@@ -191,6 +201,11 @@ for (const [w, h] of Object.entries(widths)) {
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.activeElement.className) === 'skip', 'skip link first');
   ok(await ready(p), '3D wheel loads in hero');
+  const finish = p.locator('[data-wheel=finish]');
+  for (const value of ['true', 'false']) {
+    await finish.click();
+    ok(await finish.getAttribute('aria-pressed') === value, 'wheel finish ' + value);
+  }
   const yaw = () => p.evaluate(() => Number(document.querySelector('[data-wheel-stage]').dataset.yaw ?? NaN));
   const box = await p.locator('[data-wheel-stage] canvas').boundingBox();
   const x = box.x + box.width / 2, y = 450;

@@ -168,7 +168,7 @@ const parts = [
   .check input:checked + .box { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .check input:checked + .box .icon { visibility: visible; }
   .check input:focus-visible + .box { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .cfg .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cfg .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; }
   .go { justify-self: start; }
   [hidden] { display: none !important; }
 
