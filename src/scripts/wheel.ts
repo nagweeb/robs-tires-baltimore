@@ -373,7 +373,12 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   renderer.render(scene, camera);
   stage.dataset.state = 'ready';
 
-  const sizeObserver = new ResizeObserver(resize);
+  // Setting the size clears the canvas, so draw again before this frame is shown.
+  const sizeObserver = new ResizeObserver(() => {
+    if (stage.dataset.viewer) return;
+    resize();
+    renderer.render(scene, camera);
+  });
   const viewObserver = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (canDraw()) wake(); else stop();

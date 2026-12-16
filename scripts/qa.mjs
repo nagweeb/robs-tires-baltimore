@@ -230,6 +230,26 @@ for (const [w, h] of Object.entries(widths)) {
   ok(await p.locator('#panel-used-tires').evaluate((e) => e.hasAttribute('data-on')), 'selector by keyboard');
   await p.close();
 }
+// resizing the window never shows an empty wheel
+{
+  const p = watch(await browser.newPage({ viewport: { width: 1440, height: 900 } }), 'resize');
+  await p.goto(`${url}/`); await ready(p);
+  await p.evaluate(() => {
+    window.seen = window.blank = 0;
+    const c = document.querySelector('[data-wheel-stage] canvas');
+    const x = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }).getContext('2d', { willReadFrequently: true });
+    let first = true;
+    new ResizeObserver(() => {
+      if (first) { first = false; return; }
+      x.clearRect(0, 0, 32, 32); x.drawImage(c, 0, 0, 32, 32); window.seen++;
+      if (!x.getImageData(0, 0, 32, 32).data.some((v, i) => i % 4 === 3 && v)) window.blank++;
+    }).observe(c.parentElement);
+  });
+  for (let i = 0; i < 10; i++) { await p.setViewportSize({ width: 1430 - i * 14, height: 900 }); await p.waitForTimeout(60); }
+  const [seen, blank] = await p.evaluate(() => [window.seen, window.blank]);
+  ok(seen > 4 && blank === 0, `wheel stays drawn while resizing (${blank} of ${seen} empty)`);
+  await p.close();
+}
 // touch: a vertical swipe that starts on the wheel still scrolls
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
