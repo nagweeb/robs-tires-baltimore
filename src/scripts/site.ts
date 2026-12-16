@@ -1,4 +1,5 @@
 import { exceptions, week } from '../data/business.ts';
+import { turntable } from './turntable.ts';
 import { getStatus, formatSpan, localClock } from '../lib/hours.ts';
 
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -86,75 +87,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   });
 }
 
-// Original renders from the same GLB, for browsers without a usable WebGL2 context.
-function turntable(stage: HTMLElement) {
-  if (stage.dataset.viewer) return;
-  stage.dataset.viewer = 'angles';
-  stage.dataset.state = 'fallback';
-  const image = stage.querySelector('img')!;
-  const canvas = stage.querySelector('canvas')!;
-  const controls = stage.querySelector<HTMLElement>('.wheel-controls')!;
-  const bar = controls.cloneNode(true) as HTMLElement;
-  controls.replaceWith(bar);
-  bar.querySelector('[data-wheel="finish"]')?.remove();
-  const pause = bar.querySelector<HTMLButtonElement>('[data-wheel="pause"]')!;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = motion.matches, angle = -9, direction = 1, last = 0;
-  const frames = new Map<number, HTMLImageElement>();
-  function show(value: number) {
-    angle = Math.max(-18, Math.min(18, value));
-    const index = Math.round(angle);
-    stage.dataset.yaw = (angle * Math.PI / 45).toFixed(3);
-    let frame = frames.get(index);
-    if (!frame) {
-      frame = new Image();
-      frames.set(index, frame);
-      frame.src = new URL('../angles/' + index + '.webp', new URL(stage.dataset.model!, location.href)).href;
-    }
-    const src = frame.src;
-    const display = () => {
-      if (Math.round(angle) !== index) return;
-      image.removeAttribute('srcset');
-      image.removeAttribute('sizes');
-      image.src = src;
-    };
-    if (frame.naturalWidth) display();
-    else frame.onload = display;
-  }
-  function freeze(v: boolean) {
-    paused = v;
-    pause.setAttribute('aria-pressed', String(v));
-    pause.setAttribute('aria-label', v ? 'Play rotation' : 'Pause rotation');
-  }
-  freeze(paused);
-  show(angle);
-  pause.onclick = () => freeze(!paused);
-  motion.addEventListener('change', () => freeze(motion.matches));
-  for (const [name, change] of [['left', -4], ['right', 4], ['reset', 0]] as const) {
-    bar.querySelector<HTMLButtonElement>('[data-wheel="'+name+'"]')!.onclick = () => {
-      freeze(true);
-      show(change ? angle + change : -9);
-    };
-  }
-  canvas.addEventListener('pointerdown', e => {
-    freeze(true);
-    last = e.clientX;
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return;
-    show(angle + (e.clientX - last) * 48 / canvas.clientWidth);
-    last = e.clientX;
-  });
-  let visible = true;
-  new IntersectionObserver(([entry]) => visible = entry.isIntersecting).observe(stage);
-  setInterval(() => {
-    if (paused || document.hidden || !visible) return;
-    if (angle >= 18 || angle <= -18) direction = angle >= 18 ? -1 : 1;
-    show(angle + direction);
-  }, 210);
-}
-
+// ---- the wheel: live 3D with a graphics card, rendered frames without one
 const stage = document.querySelector<HTMLElement>('[data-wheel-stage]');
 if (stage) {
   const start = async () => {

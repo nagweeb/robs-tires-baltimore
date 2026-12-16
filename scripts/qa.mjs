@@ -282,15 +282,21 @@ for (const [w, h] of Object.entries(widths)) {
   const q = watch(await c2.newPage(), 'nogl');
   await q.goto(`${url}/`);
   ok(await q.waitForSelector('[data-state=fallback]', { timeout: 8000 }).then(() => true, () => false), 'no WebGL falls back');
-  ok(await q.locator('[data-wheel-stage] img').evaluate((i) => i.naturalWidth > 0 && getComputedStyle(i).opacity === '1'), 'fallback image visible');
-  await q.waitForSelector('[data-viewer=angles]');
-  if(await q.locator('[data-wheel=pause]').getAttribute('aria-pressed')==='false') await q.locator('[data-wheel=pause]').click();
+  await q.waitForSelector('[data-viewer=angles][data-loaded]');
+  await q.waitForTimeout(700);
+  const drawn = () => q.locator('[data-wheel-stage] canvas').evaluate((c) => {
+    const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let solid = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 200) solid++;
+    return getComputedStyle(c).opacity === '1' && solid / (c.width * c.height) > 0.3;
+  });
+  ok(await drawn(), 'fallback wheel visible');
   await q.locator('[data-wheel=reset]').click();
   await q.locator('[data-wheel=right]').click();
-  await q.waitForFunction(() => document.querySelector('[data-wheel-stage] img').src.endsWith('/angles/-5.webp'));
-  ok(await q.locator('[data-wheel-stage] img').evaluate(i=>i.naturalWidth>0), 'no WebGL turn');
+  ok(await q.waitForSelector('[data-frame="-4"]', { timeout: 5000 }).then(() => true, () => false), 'no WebGL turn');
+  ok(await drawn(), 'turned fallback wheel visible');
   await q.locator('[data-wheel=reset]').click();
-  await q.waitForFunction(() => document.querySelector('[data-wheel-stage] img').src.endsWith('/angles/-9.webp'));
+  ok(await q.waitForSelector('[data-frame="-18"]', { timeout: 5000 }).then(() => true, () => false), 'no WebGL reset');
   const rect=await q.locator('[data-wheel-stage] canvas').boundingBox();
   const x=rect.x+rect.width*.45, y=rect.y+rect.height*.5;
   await q.mouse.move(x,y); await q.mouse.down(); await q.mouse.move(x+100,y); await q.mouse.up();

@@ -18,7 +18,11 @@ const REF_RIM = (REF.rim * 25.4) / 2;
 const REF_SIDE = (REF.width * REF.aspect) / 100;
 const REST = { yaw: -36 * THREE.MathUtils.DEG2RAD, roll: -8 * THREE.MathUtils.DEG2RAD };
 
-export interface WheelHandle { setSize(size: TireSize, label?: string): void }
+export interface WheelHandle {
+  setSize(size: TireSize, label?: string): void;
+  /** A still at the given angle, as a PNG data URL. Used by scripts/render-angles.mjs. */
+  snapshot(yaw: number, px: number): string;
+}
 
 const damp = (a: number, b: number, rate: number, dt: number) => b + (a - b) * Math.exp(-rate * dt);
 
@@ -30,12 +34,12 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
 
   let renderer: THREE.WebGLRenderer;
   try {
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
-      ?? canvas.getContext('webgl2', { alpha: true });
+    // Null when WebGL would run on the processor: too slow to feel right, so frames are used instead.
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!context) return null;
     renderer = new THREE.WebGLRenderer({
       context,
-      canvas, alpha: true, antialias: true, powerPreference: 'default',
+      canvas, alpha: true, antialias: true, powerPreference: 'high-performance',
     });
   } catch {
     stage.dataset.state = 'fallback';
@@ -258,9 +262,14 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
     const dt = Math.min(raw / 1000, 0.05);
     last = now;
 
-    // step the resolution down if the device cannot keep up
-    slow = raw > 30 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 24 && dpr > 1) { slow = 0; dpr = Math.max(1, dpr - 0.4); resize(); }
+    // if the device cannot keep up, drop resolution first, then shadows
+    slow = raw > 22 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 12) {
+      slow = 0;
+      if (dpr > 1) { dpr = Math.max(1, dpr - 0.4); resize(); }
+      else if (key.castShadow) key.castShadow = false;
+      else if (dpr > 0.75) { dpr = 0.75; resize(); }
+    }
 
     if (!dragging) {
       if (yawGoal !== null) {
@@ -414,6 +423,17 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
         letters.needsUpdate = true;
       }
       wake();
+    },
+    snapshot(at, px) {
+      stop();
+      renderer.setPixelRatio(1);
+      renderer.setSize(px, px, false);
+      root.rotation.set(0, at, 0);
+      spin.rotation.z = REST.roll;
+      renderer.render(scene, camera);
+      const data = canvas.toDataURL('image/png');
+      resize();
+      return data;
     },
   };
 }

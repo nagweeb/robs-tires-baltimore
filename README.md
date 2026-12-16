@@ -33,7 +33,7 @@ node scripts/qa.mjs      # browser checks, needs Google Chrome; pass a URL to te
 - Business facts, links and hours: `src/data/business.ts`. One-off holiday hours go in `exceptions`.
 - Services, questions and reviews: the other files in `src/data/`.
 - Colors and type: the variables at the top of `src/styles/global.css`.
-- The wheel is modeled in Blender by `blender/build_wheel.py` and shown by `src/scripts/wheel.ts`. Without WebGL, the wheel remains interactive through 37 pre-rendered angles. Live size changes and finish selection require WebGL. Run `node scripts/check-chrome.mjs` to check normal Chrome and Chrome with WebGL disabled.
+- The wheel is modeled in Blender by `blender/build_wheel.py` and shown by `src/scripts/wheel.ts`. Without a graphics card to draw on (WebGL missing, or emulated on the processor), `src/scripts/turntable.ts` plays 73 pre-rendered angles instead. Live size changes and finish selection require the 3D version. After changing the wheel, run `npm run build` then `node scripts/render-angles.mjs` to render the angles again. Run `node scripts/check-chrome.mjs` to check Chrome normally, with WebGL disabled and with software WebGL.
 
 ## Deploy
 
