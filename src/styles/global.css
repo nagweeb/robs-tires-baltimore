@@ -134,6 +134,7 @@ h1, h2, h3 { font-weight: 400; text-wrap: balance; }
 .spec dl > div:first-child { border-left: 0; padding-left: 0; }
 .spec dt { font-size: 14px; color: var(--mute); margin-bottom: 2px; }
 .spec dd { font-weight: 600; font-size: 18px; line-height: 1.4; }
+.spec dd > a:not(.btn) { display: inline-block; padding-block: 2px; }
 .spec dd small { display: block; font-weight: 450; font-size: 14px; color: var(--silver); }
 .spec .spec-go { display: grid; place-items: center; padding-right: 0; }
 [data-status]::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; background: #6b6b73; vertical-align: 1px; }
@@ -282,7 +283,7 @@ figcaption { color: var(--mute); margin-top: 16px; font-size: 15px; }
   .quotes, .visit, .faq-grid { grid-template-columns: minmax(0, 1fr); }
   .visit .map { height: clamp(340px, 62vw, 520px); min-height: 0; }
   .footer-top { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand, .footer-top > :last-child { grid-column: 1 / -1; }
   .footer-base { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
 }
 
@@ -314,12 +315,12 @@ figcaption { color: var(--mute); margin-top: 16px; font-size: 15px; }
   .wall { min-height: 0; align-items: start; }
   .wall .wrap { padding-block: 72px min(112vw, 560px); }
   .wall picture img { object-position: 50% 100%; }
-  .wall::after { background: linear-gradient(var(--bg), rgb(9 9 11 / 0.35) 24%, transparent 55%, transparent 88%, var(--bg)); }
-  .rating p { flex-basis: 100%; order: 3; }
+  .wall::after { background: linear-gradient(var(--bg), rgb(9 9 11 / 0.66) 44%, transparent 64%, transparent 88%, var(--bg)); }
+  .rating p { flex: 1 1 60%; }
   .btn-row .btn { flex: 1 1 auto; }
   .page-head { min-height: 420px; padding-top: 96px; }
 }
-@media (max-width: 359px) { .wordmark { height: 23px; } .seg span { padding-inline: 8px; } }
+@media (max-width: 359px) { .spec .spec-go { padding-left: 10px; } .spec .btn { padding-inline: 8px; font-size: 14px; gap: 6px; } .wordmark { height: 23px; } .seg span { padding-inline: 8px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }

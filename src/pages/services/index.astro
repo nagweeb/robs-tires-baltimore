@@ -59,8 +59,8 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
           <svg viewBox="0 0 520 210" role="img" aria-label="Tire cross-section with the tread, shoulder and sidewall labeled">
             <path class="cutline" d="M70 196C44 150 46 96 74 66C88 50 106 46 130 44H390C414 46 432 50 446 66C474 96 476 150 450 196H432C450 150 446 110 426 92C412 80 396 78 372 78H148C124 78 108 80 94 92C74 110 70 150 88 196Z" />
             <path class="groove" d="M176 45v14M222 45v14M298 45v14M344 45v14" />
-            <path class="tick" d="M130 30H390M130 24v12M390 24v12M404 34L440 14" />
-            <text x="260" y="20" class="note" text-anchor="middle">Tread</text><text x="446" y="20" class="note">Shoulder</text><text x="414" y="168" class="note" text-anchor="end">Sidewall</text>
+            <path class="tick" d="M130 30H390M130 24v12M390 24v12M408 36L426 18" />
+            <text x="260" y="20" class="note" text-anchor="middle">Tread</text><text x="430" y="16" class="note">Shoulder</text><text x="414" y="168" class="note" text-anchor="end">Sidewall</text>
             <path class="tick" d="M420 162L452 150" />
           </svg>
           <figcaption>Where the damage sits decides a lot. Tell the shop which part of the tire it is in.</figcaption>
@@ -74,7 +74,7 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
       <div class="explode">
         <span class="num display" aria-hidden="true">04</span>
         <Picture src={exploded} alt="Brake disc, alloy wheel and tire pulled apart in a line" formats={['webp']} widths={[640, 1100, 1600]} sizes="(max-width: 999px) 100vw, 92vw" quality={80} />
-        <ul aria-hidden="true"><li>Hub and brake</li><li>Wheel</li><li>Tire</li></ul>
+        <ul aria-hidden="true"><li>Brake</li><li>Wheel</li><li>Tire</li></ul>
       </div>
       <ServiceInfo service={mount} wide />
       <Picture class="inset" src={balancing} alt="Technician in red gloves working at a wheel balancer" {...full} sizes="92vw" />
@@ -109,7 +109,7 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
       if (id === now) return;
       now = id;
       for (const a of links) a === hit ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-      if (hit) list.scrollTo({ left: hit.offsetLeft - 20, behavior: 'smooth' });
+      list.scrollTo({ left: hit ? hit.offsetLeft - 20 : 0, behavior: 'smooth' });
     };
     addEventListener('scroll', spy, { passive: true });
     spy();
