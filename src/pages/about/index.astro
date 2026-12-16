@@ -1,0 +1,114 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import tower from '../../assets/img/engine-house-6.jpg';
+import workshop from '../../assets/img/workshop.jpg';
+import stack from '../../assets/img/herringbone.jpg';
+import { business } from '../../data/business';
+import { reviews, themes } from '../../data/reviews';
+import { href } from '../../lib/site';
+const by = (name: string) => reviews.find((r) => r.name === name)!;
+const honest = by('Nikita Das');
+const others = [by('Elizabeth Hunt'), by('Dan Haas'), by('Nick Leake')];
+const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
+---
+<Base title="About the shop | Rob's Tires, Baltimore" description="Rob's Tires is an independent tire shop at 407 N Exeter Street in Baltimore, beside the Engine House No. 6 tower. New and used tires and quick repairs." page="about" overlay>
+  <section class="ab-head">
+    <div class="ab-photo"><Picture src={tower} alt="Engine House No. 6, a tall brick clock tower in Baltimore" formats={formats} widths={[500, 800, 1200]} sizes="(max-width: 999px) 100vw, 46vw" quality={64} loading="eager" fetchpriority="high" style="object-position:50% 22%" /></div>
+    <div class="wrap">
+      <h1 class="display h-xl">Built for<br />Baltimore.</h1>
+      <p class="lead">Rob's Tires is an independent tire shop on N Exeter Street, in a low brick garage behind the old Engine House No. 6 tower. If you can see the clock, you are close.</p>
+      <p class="cap">Engine House No. 6, N Gay Street. The shop is right behind it.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap ab-local">
+      <div>
+        <h2 class="display h-lg">Your local tire shop.</h2>
+        <div class="prose">
+          <p>The sign says new and used tires, installation, balance and rotation. That is the job. Someone comes in with a flat, a bad rim or a set that is worn out, and the shop gets them rolling again.</p>
+          <p>Used tires are a big part of it. A full set of new ones is not always the right answer, and people come here because there is a choice.</p>
+        </div>
+        <a class="link" href={href('/services/')}>See the services<Icon name="arrow" /></a>
+      </div>
+      <figure>
+        <Picture src={workshop} alt="Tires stacked beside shelves in a dim workshop" formats={formats} widths={[500, 900, 1400]} sizes="(max-width: 999px) 92vw, 54vw" quality={62} />
+        <figcaption>Stock photo for illustration. Not Rob's Tires.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec-2" aria-labelledby="say-h">
+    <div class="wrap">
+      <div class="say-grid">
+        <h2 id="say-h" class="display h-lg">What customers keep saying</h2>
+        <dl>{themes.map((t) => <div><dt class="display">{t.label}</dt><dd>{t.text}</dd></div>)}</dl>
+      </div>
+      <p class="soft src">Counted from 142 written Google reviews on {business.rating.checked}. Rated {business.rating.value} from {business.rating.count} in total. <a class="u" href={business.links.maps} target="_blank" rel="noopener">Read them on Google Maps</a></p>
+    </div>
+  </section>
+
+  <section class="ab-band">
+    <Picture src={stack} alt="" formats={formats} widths={[640, 1200, 2000]} sizes="100vw" quality={55} />
+    <div class="wrap"><figure class="quote-main"><blockquote>&ldquo;{honest.quote}&rdquo;</blockquote><figcaption>{honest.name}, Google review</figcaption></figure></div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="trio">{others.map((r) => <figure data-reveal><blockquote>&ldquo;{r.quote}&rdquo;</blockquote><figcaption>{r.name}, Google review</figcaption></figure>)}</div>
+      <div class="ab-go">
+        <h2 class="display h-xl">Keeping the<br />city moving.</h2>
+        <div>
+          <p class="where">{business.street}<br />{business.city}, {business.region} {business.zip}</p>
+          <p class="soft" data-status>Mon to Fri 9 AM to 6 PM, Sat 10 AM to 6 PM</p>
+          <div class="btn-row">
+            <a class="btn btn-red" href={business.links.directions} target="_blank" rel="noopener"><Icon name="pin" />Get directions</a>
+            <a class="btn btn-line" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .ab-head { position: relative; display: grid; align-items: end; min-height: min(100svh, 1040px); padding-block: calc(var(--head) + 40px) clamp(40px, 5vw, 80px); overflow: hidden; }
+  .ab-photo { position: absolute; inset: 0 0 0 auto; width: 48%; }
+  .ab-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .ab-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg), transparent 34%), linear-gradient(0deg, var(--bg), transparent 26%), linear-gradient(rgb(9 9 11 / 0.6), transparent 18%); }
+  .ab-head .wrap { position: relative; z-index: 1; }
+  .ab-head h1 { font-size: clamp(64px, 12.4vw, 232px); line-height: 1; }
+  .ab-head .lead { margin-top: 28px; max-width: 30em; }
+  .cap { color: var(--mute); font-size: 15px; margin-top: 20px; }
+  .ab-local { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 112px); align-items: center; }
+  .ab-local img { width: 100%; border-radius: var(--r); }
+  .prose { display: grid; gap: 18px; margin-block: 28px 20px; color: var(--silver); font-size: clamp(17px, 1.2vw, 20px); max-width: 34em; }
+  .say-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 6vw, 112px); }
+  .say-grid dl > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px 32px; align-items: center; padding-block: 26px; border-top: 1px solid var(--line); }
+  .say-grid dt { font-size: clamp(30px, 2.9vw, 50px); }
+  .say-grid dd { color: var(--silver); }
+  .src { margin-top: 32px; }
+  .u { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .ab-band { position: relative; overflow: hidden; display: grid; align-items: center; min-height: clamp(440px, 46vw, 760px); }
+  .ab-band picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ab-band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(9 9 11 / 0.86) 30%, rgb(9 9 11 / 0.3)); }
+  .ab-band .wrap { position: relative; z-index: 1; padding-block: 64px; }
+  .ab-band blockquote { max-width: 17em; }
+  .ab-band figcaption { color: var(--silver); }
+  .trio { display: grid; grid-template-columns: 1.3fr 1.1fr 0.9fr; gap: 32px clamp(32px, 5vw, 88px); }
+  .trio blockquote { font-size: 19px; line-height: 1.5; text-wrap: pretty; }
+  .ab-go { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px clamp(32px, 5vw, 96px); align-items: end; margin-top: var(--gap-section); }
+  .ab-go .where { margin-bottom: 8px; }
+  .ab-go .btn-row { margin-top: 24px; }
+  @media (max-width: 999px) {
+    .ab-photo { inset: 0 0 auto; width: 100%; height: 66%; }
+    .ab-photo::after { background: linear-gradient(0deg, var(--bg) 4%, transparent 60%), linear-gradient(rgb(9 9 11 / 0.6), transparent 24%); }
+    .ab-head { min-height: calc(100svh - 64px); }
+    .ab-head h1 { font-size: clamp(62px, 19.5vw, 150px); }
+    .ab-local, .say-grid, .trio, .ab-go { grid-template-columns: minmax(0, 1fr); }
+    .trio figure + figure { border-top: 1px solid var(--line); padding-top: 28px; }
+  }
+  @media (max-width: 560px) { .say-grid dl > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

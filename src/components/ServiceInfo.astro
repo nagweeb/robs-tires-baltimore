@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+import type { Service } from '../data/services';
+import { href } from '../lib/site';
+interface Props { service: Service; wide?: boolean }
+const { service: s, wide = false } = Astro.props;
+const call = s.cta.to === 'tel';
+---
+<div class:list={['info', { wide }]}>
+  <div class="info-main">
+    <h2 id={`${s.id}-h`} class="display h-lg">{s.title}</h2>
+    <p class="lead">{s.body}</p>
+  </div>
+  <slot />
+  <div class="info-ask">
+    <h3>What to ask</h3>
+    <ul>{s.ask.map((a) => <li>{a}</li>)}</ul>
+  </div>
+  <div class="info-go">
+    <h3>Before you go</h3>
+    <p>{s.ahead}</p>
+    <div class="btn-row">
+      <a class="btn btn-line" href={call ? business.tel : href(s.cta.to)}>{call && <Icon name="phone" />}{s.cta.label}{!call && <Icon name="arrow" />}</a>
+    </div>
+  </div>
+</div>
+<style>
+  .info-main .lead { margin-top: 20px; }
+  h3 { font-weight: 650; font-size: 18px; }
+  .info-ask { margin-top: 32px; }
+  .info-ask ul { margin-top: 8px; }
+  .info-ask li { padding-block: 10px; border-bottom: 1px solid var(--line); color: var(--silver); }
+  .info-go { margin-top: 32px; }
+  .info-go p { color: var(--silver); margin-block: 8px 20px; max-width: 30em; }
+  @media (min-width: 1000px) {
+    .wide { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: clamp(32px, 4vw, 72px); padding-block: clamp(40px, 4.4vw, 72px) var(--gap-section); }
+    .wide .info-ask, .wide .info-go { margin-top: 14px; }
+  }
+  @media (max-width: 999px) { .wide { padding-block: 32px 72px; } }
+</style>

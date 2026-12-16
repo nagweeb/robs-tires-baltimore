@@ -43,7 +43,7 @@ export const services: Service[] = [
     body: 'Used tires are a big part of what this shop does. It is a practical answer when one tire is gone, the other three are fine and the budget is tight. Look the tire over, ask about its age and tread, then decide.',
     ask: ['Used tires on hand in your size', 'Tread depth and the date code', 'A match for the tires already on the car'],
     ahead: 'Call first. Used stock is one of a kind and moves quickly.',
-    image: usedTires, alt: 'Stacks of used tires beside an orange traffic cone', focus: '50% 60%',
+    image: usedTires, alt: 'Stacks of used tires beside a traffic cone', focus: '50% 60%',
     cta: { label: 'Ask about used tires', to: `${finder}?type=used` },
   },
   {

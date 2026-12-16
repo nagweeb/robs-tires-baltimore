@@ -1,0 +1,171 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import ServiceInfo from '../../components/ServiceInfo.astro';
+import head from '../../assets/img/lug.jpg';
+import balancing from '../../assets/img/balancing.jpg';
+import exploded from '../../assets/img/exploded.webp';
+import { business } from '../../data/business';
+import { services } from '../../data/services';
+import { faqs } from '../../data/faq';
+
+const [fresh, used, repair, mount, rims] = services;
+const full = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], widths: [640, 1000, 1500, 2000], sizes: '100vw', quality: 62 };
+const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px) 100vw, 50vw' };
+---
+<Base title="Tire services in Baltimore | Rob's Tires" description="New tires, used tires, flat repair, mounting and balancing, and rim repair at 407 N Exeter Street, Baltimore. What to ask and when to call ahead." page="services" overlay>
+  <section class="page-head svc-head">
+    <Picture src={head} alt="" {...full} loading="eager" fetchpriority="high" />
+    <div class="wrap">
+      <h1 class="display h-xl">Tires sold,<br />fitted and fixed.</h1>
+      <p class="lead">Five things the shop does, what to ask about each one, and when to call before you drive over.</p>
+    </div>
+  </section>
+
+  <nav class="svc-nav" aria-label="Services on this page" data-svc-nav>
+    <div class="wrap"><ol>{services.map((s, i) => <li><a href={`#${s.id}`}><span class="mono">0{i + 1}</span>{s.title}</a></li>)}</ol></div>
+  </nav>
+
+  <section class="svc" id={fresh.id} aria-labelledby={`${fresh.id}-h`}>
+    <div class="band"><Picture src={fresh.image} alt={fresh.alt} {...full} style="object-position:50% 46%" /><span class="num display" aria-hidden="true">01</span></div>
+    <div class="wrap"><ServiceInfo service={fresh} wide /></div>
+  </section>
+
+  <section class="svc split" id={used.id} aria-labelledby={`${used.id}-h`}>
+    <div class="half"><Picture src={used.image} alt={used.alt} {...halfWidth} style="object-position:50% 60%" /><span class="num display" aria-hidden="true">02</span></div>
+    <div class="split-text">
+      <ServiceInfo service={used}>
+        <figure class="tech">
+          <svg viewBox="0 0 520 150" role="img" aria-label="Date code example: 2423 means week 24 of 2023">
+            <text x="0" y="62" class="stamp">DOT U2LL LMLR</text>
+            <rect x="372" y="18" width="130" height="62" rx="31" class="hot" />
+            <text x="390" y="62" class="stamp on">2423</text>
+            <path d="M414 88v18M462 88v18" class="tick" />
+            <text x="414" y="132" class="note" text-anchor="end">Week 24</text><text x="436" y="132" class="note">of 2023</text>
+          </svg>
+          <figcaption>The last four digits of the DOT code are the week and year the tire was made.</figcaption>
+        </figure>
+      </ServiceInfo>
+    </div>
+  </section>
+
+  <section class="svc split flip" id={repair.id} aria-labelledby={`${repair.id}-h`}>
+    <div class="half"><Picture src={repair.image} alt={repair.alt} {...halfWidth} style="object-position:50% 40%" /><span class="num display" aria-hidden="true">03</span></div>
+    <div class="split-text">
+      <ServiceInfo service={repair}>
+        <figure class="tech">
+          <svg viewBox="0 0 520 210" role="img" aria-label="Tire cross-section with the tread, shoulder and sidewall labeled">
+            <path class="cutline" d="M70 196C44 150 46 96 74 66C88 50 106 46 130 44H390C414 46 432 50 446 66C474 96 476 150 450 196H432C450 150 446 110 426 92C412 80 396 78 372 78H148C124 78 108 80 94 92C74 110 70 150 88 196Z" />
+            <path class="groove" d="M176 45v14M222 45v14M298 45v14M344 45v14" />
+            <path class="tick" d="M130 30H390M130 24v12M390 24v12M404 34L440 14M470 128H500" />
+            <text x="260" y="20" class="note" text-anchor="middle">Tread</text><text x="446" y="20" class="note">Shoulder</text><text x="414" y="168" class="note" text-anchor="end">Sidewall</text>
+            <path class="tick" d="M420 162L452 150" />
+          </svg>
+          <figcaption>Where the damage sits decides a lot. Tell the shop which part of the tire it is in.</figcaption>
+        </figure>
+      </ServiceInfo>
+    </div>
+  </section>
+
+  <section class="svc svc-studio" id={mount.id} aria-labelledby={`${mount.id}-h`}>
+    <div class="wrap">
+      <div class="explode">
+        <span class="num display" aria-hidden="true">04</span>
+        <Picture src={exploded} alt="Brake disc, alloy wheel and tire pulled apart in a line" formats={['webp']} widths={[640, 1100, 1600]} sizes="(max-width: 999px) 100vw, 92vw" quality={80} />
+        <ul aria-hidden="true"><li>Hub and brake</li><li>Wheel</li><li>Tire</li></ul>
+      </div>
+      <ServiceInfo service={mount} wide />
+      <Picture class="inset" src={balancing} alt="Technician in red gloves working at a wheel balancer" {...full} sizes="92vw" />
+    </div>
+  </section>
+
+  <section class="svc" id={rims.id} aria-labelledby={`${rims.id}-h`}>
+    <div class="band"><Picture src={rims.image} alt={rims.alt} {...full} style="object-position:50% 72%" /><span class="num display" aria-hidden="true">05</span></div>
+    <div class="wrap"><ServiceInfo service={rims} wide /></div>
+  </section>
+
+  <section class="sec sec-2" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 id="faq-h" class="display h-lg">Before you come in</h2>
+        <p class="lead" style="margin-block:20px 28px">Not sure which one you need? Describe what the tire is doing and the shop will tell you.</p>
+        <a class="btn btn-red" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+      </div>
+      <Faq items={faqs.services} />
+    </div>
+  </section>
+  <script>
+    // mark the service in view
+    const nav = document.querySelector<HTMLElement>('[data-svc-nav]')!;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const list = nav.querySelector('ol')!;
+    let now = '';
+    const spy = () => {
+      const line = innerHeight * 0.4;
+      const hit = links.filter((a) => document.querySelector(a.hash)!.getBoundingClientRect().top < line).pop();
+      const id = hit?.hash ?? '';
+      if (id === now) return;
+      now = id;
+      for (const a of links) a === hit ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      if (hit) list.scrollTo({ left: hit.offsetLeft - 20, behavior: 'smooth' });
+    };
+    addEventListener('scroll', spy, { passive: true });
+    spy();
+  </script>
+</Base>
+
+<style is:global>
+  .svc-head > picture img { object-position: 60% 50%; }
+  .svc-nav { position: sticky; top: var(--head); z-index: 20; background: var(--bg); border-block: 1px solid var(--line); }
+  .svc-nav ol { display: flex; gap: clamp(20px, 3vw, 48px); overflow-x: auto; scrollbar-width: none; position: relative; }
+  .svc-nav a { position: relative; display: flex; gap: 10px; align-items: baseline; padding-block: 16px; font-weight: 600; font-size: 16px; color: var(--mute); white-space: nowrap; transition: color 0.18s; }
+  .svc-nav a .mono { font-size: 13px; }
+  .svc-nav a:hover, .svc-nav a[aria-current] { color: var(--ink); }
+  .svc-nav a::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+  .svc-nav a[aria-current]::after { transform: scaleX(1); }
+  .svc-nav a:focus-visible { outline-offset: -4px; }
+  .svc { scroll-margin-top: calc(var(--head) + 56px); position: relative; }
+  .svc img { width: 100%; height: 100%; object-fit: cover; }
+  .num { font-size: clamp(120px, 21vw, 360px); line-height: 0.9; color: var(--ink); }
+  .band { position: relative; height: clamp(320px, 46vw, 760px); overflow: hidden; }
+  .band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg), transparent 46%); }
+  .band .num, .half .num { position: absolute; z-index: 1; left: max(var(--pad), calc((100% - 1560px) / 2 + var(--pad))); bottom: -0.02em; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--bg-2); }
+  .half { position: relative; min-height: min(100svh, 980px); overflow: hidden; }
+  .half img { position: absolute; inset: 0; }
+  .half::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(9 9 11 / 0.75), transparent 50%); }
+  .split-text { padding: clamp(56px, 6vw, 104px) max(var(--pad), calc((100vw - 1560px) / 2 + var(--pad))) clamp(56px, 6vw, 104px) clamp(32px, 5vw, 96px); align-self: center; }
+  .flip { background: var(--bg); }
+  .flip .half { order: 2; }
+  .flip .half .num { left: clamp(20px, 3vw, 48px); }
+  .flip .split-text { padding-inline: max(var(--pad), calc((100vw - 1560px) / 2 + var(--pad))) clamp(32px, 5vw, 96px); }
+
+  .tech { margin-block: 32px; padding: 24px 0 20px; border-block: 1px solid var(--line-2); }
+  .tech svg { width: 100%; max-width: 520px; height: auto; fill: none; overflow: visible; }
+  .tech text { fill: var(--silver); }
+  .stamp { font: 400 40px var(--display); letter-spacing: 0.04em; fill: var(--mute) !important; }
+  .stamp.on { fill: var(--ink) !important; }
+  .hot { stroke: var(--red); stroke-width: 3; }
+  .tick { stroke: var(--silver); stroke-width: 1.5; }
+  .groove { stroke: var(--bg-2); stroke-width: 7; }
+  .cutline { fill: #3a3a40; stroke: var(--mute); stroke-width: 1.5; }
+  .note { font: 600 19px var(--body); }
+
+  .svc-studio { background: radial-gradient(60vw 34vw at 60% 22%, #29292d, #141416 55%, transparent 80%), var(--bg); }
+  .explode { position: relative; padding-top: clamp(40px, 5vw, 80px); }
+  .explode .num { position: absolute; left: 0; top: clamp(32px, 4vw, 64px); z-index: 0; color: #2f2f34; }
+  .explode img { position: relative; height: auto; object-fit: contain; }
+  .explode ul { display: flex; justify-content: space-between; font-weight: 600; color: var(--silver); border-top: 1px solid var(--line-2); padding-top: 14px; }
+  .inset { border-radius: var(--r); height: auto !important; aspect-ratio: 21 / 9; margin-bottom: var(--gap-section); }
+
+  @media (max-width: 999px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .half { min-height: 0; height: clamp(360px, 96vw, 640px); }
+    .flip .half { order: 0; }
+    .half .num, .flip .half .num { left: var(--pad); }
+    .split-text, .flip .split-text { padding: 36px var(--pad) 64px; }
+    .inset { aspect-ratio: 3 / 2; }
+  }
+</style>

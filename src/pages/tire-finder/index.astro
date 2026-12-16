@@ -1,0 +1,243 @@
+---
+import Base from '../../layouts/Base.astro';
+import Wheel from '../../components/Wheel.astro';
+import Icon from '../../components/Icon.astro';
+import FinderSize from '../../components/FinderSize.astro';
+import FinderOptions from '../../components/FinderOptions.astro';
+import { business } from '../../data/business';
+import { DEFAULT, conditionLabel, dimensions, formatSize, inquiry, qtyLabel } from '../../lib/tire';
+import { guideSvg } from '../../lib/guide';
+
+const d = dimensions(DEFAULT.size);
+const parts = [
+  { id: 'width', value: DEFAULT.size.width, name: 'Tire width', text: 'Millimeters across the tire, from sidewall to sidewall.' },
+  { id: 'aspect', value: DEFAULT.size.aspect, name: 'Aspect ratio', text: 'Sidewall height as a percentage of the width.' },
+  { id: 'radial', value: 'R', name: 'Construction', text: 'R means radial. The cords run straight across from bead to bead.' },
+  { id: 'rim', value: DEFAULT.size.rim, name: 'Rim diameter', text: 'The wheel size in inches, measured where the tire seats.' },
+];
+---
+<Base title="Tire Finder | Rob's Tires, Baltimore" description="Pick your tire size, how many you need and new or used. Get one clear sentence to read out when you call Rob's Tires at (410) 752-0101." page="finder">
+  <form class="cfg" data-finder novalidate>
+    <div class="wrap cfg-grid">
+      <div class="cfg-head">
+        <h1 class="display h-lg">Find your tires</h1>
+        <p class="lead">Set your size and what you need. You get one clear sentence to read out when you call.</p>
+      </div>
+
+      <div class="cfg-view">
+        <Wheel mode="finder" eager sizes="(max-width: 999px) 86vw, 46vw" />
+        <dl class="nums">
+          <div><dt>Sidewall</dt><dd class="mono"><span data-sidewall>{d.sidewallMm}</span> mm</dd></div>
+          <div><dt>Overall height</dt><dd class="mono"><span data-overall>{d.overallIn}</span> in</dd></div>
+        </dl>
+      </div>
+
+      <div class="cfg-form" id="configure">
+        <div data-known>
+          <FinderSize />
+          <p class="as-typed" data-custom hidden></p>
+          <div class="field typed">
+            <label for="typed">Or type it</label>
+            <div class="typed-row">
+              <input id="typed" name="typed" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="225/45R17" aria-describedby="typed-msg" />
+              <button class="btn btn-line" type="button" data-use>Use size</button>
+            </div>
+            <p class="msg" id="typed-msg" role="status" data-msg></p>
+          </div>
+        </div>
+        <div class="field" data-unknown hidden>
+          <label for="vehicle">Year, make and model</label>
+          <input id="vehicle" name="vehicle" type="text" autocomplete="off" maxlength="80" placeholder="2016 Honda Accord" />
+          <p class="msg">The shop can help you work out the size from this.</p>
+        </div>
+        <label class="check"><input type="checkbox" name="unknown" /><span class="box"><Icon name="check" size={16} /></span>I don't know my tire size</label>
+
+        <div class="opts"><FinderOptions /></div>
+        <div class="field">
+          <label for="notes">Anything else <span class="soft">(optional)</span></label>
+          <textarea id="notes" name="notes" rows="2" maxlength="240" placeholder="One tire has a slow leak"></textarea>
+        </div>
+        <button class="btn btn-red go" type="submit">Write my request<Icon name="arrow" /></button>
+      </div>
+    </div>
+  </form>
+
+  <section class="light request" id="request" aria-labelledby="request-h">
+    <div class="wrap">
+      <h2 id="request-h" tabindex="-1">Your request</h2>
+      <p class="display req-line"><span data-sum-size>{formatSize(DEFAULT.size)}</span><span data-sum-qty>{qtyLabel(DEFAULT.qty)}</span><span data-sum-type>{conditionLabel(DEFAULT.condition)}</span></p>
+      <div class="req-grid">
+        <div>
+          <p class="say" id="request-text" data-text>{inquiry(DEFAULT)}</p>
+          <p class="soft">Nothing is sent from this page. Call and read it out, or copy it for later. The shop will tell you what it has and the price.</p>
+        </div>
+        <div class="req-actions">
+          <a class="btn btn-red" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+          <button class="btn btn-line" type="button" data-copy-from="#request-text"><Icon name="copy" /><span data-copy-label aria-live="polite">Copy request</span></button>
+          <div class="req-small">
+            <button class="link" type="button" data-edit><Icon name="edit" />Edit</button>
+            <button class="link" type="button" data-reset><Icon name="reset" />Start over</button>
+          </div>
+          <p class="soft" data-status>Mon to Fri 9 AM to 6 PM, Sat 10 AM to 6 PM</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec guide" aria-labelledby="guide-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="guide-h" class="display h-lg">Read your sidewall</h2><p class="lead">Four parts, always in the same order. The drawing is to scale and follows the size you picked.</p></div>
+      <div class="guide-grid">
+        <svg class="draw" viewBox="0 0 900 580" data-guide data-active="width" role="img" aria-label="Scale drawing of a tire from the side and in section, with the size printed on the sidewall" set:html={guideSvg(DEFAULT.size)} />
+        <ol class="parts" data-parts>
+          {parts.map((p, i) => (
+            <li><button type="button" data-part={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="display val" data-val={p.id}>{p.value}</span>
+              <span><strong>{p.name}</strong><span class="txt">{p.text}</span></span>
+            </button></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-2" id="help" aria-labelledby="help-h">
+    <div class="wrap help-grid">
+      <div>
+        <h2 id="help-h" class="display h-lg">Don't know your size?</h2>
+        <ol class="places">
+          <li><strong>Look at the tire</strong><p>The size is molded into the sidewall. It is the group of numbers with a slash and an R.</p></li>
+          <li><strong>Open the driver's door</strong><p>A label on the door jamb lists the size the vehicle came with. The tires on it now may be different.</p></li>
+          <li><strong>Ask the shop</strong><p>Call with the year, make and model, or pull in and let them read it.</p></li>
+        </ol>
+        <div class="btn-row">
+          <button class="btn btn-ink" type="button" data-no-size>Continue without a size</button>
+          <a class="btn btn-line" href={business.tel}><Icon name="phone" />Call the Shop</a>
+        </div>
+      </div>
+      <figure class="placard">
+        <svg viewBox="0 0 640 400" role="img" aria-label="Example door jamb label with the tire size highlighted">
+          <rect x="1" y="1" width="638" height="398" rx="10" class="plate" />
+          <text x="32" y="58" class="t1">TIRE AND LOADING INFORMATION</text>
+          <path d="M32 80H608M32 132H608M32 192H608M32 252H608M32 312H608M184 80V312M410 80V312" class="rule" />
+          <text x="48" y="113" class="t2">TIRE</text><text x="200" y="113" class="t2">SIZE</text><text x="426" y="113" class="t2">COLD PRESSURE</text>
+          <text x="48" y="170" class="t3">FRONT</text><text x="48" y="230" class="t3">REAR</text><text x="48" y="290" class="t3">SPARE</text>
+          <rect x="190" y="138" width="214" height="108" class="mark" />
+          <text x="204" y="172" class="t4">225/45R17</text><text x="204" y="232" class="t4">225/45R17</text>
+          <path d="M426 163H520M426 223H520M426 283H520M204 283H320M48 344H380M48 366H300" class="blank" />
+        </svg>
+        <figcaption>Example label. Yours will show your own vehicle's numbers.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <script>import '../../scripts/finder.ts';</script>
+</Base>
+
+<style is:global>
+  .cfg { background: radial-gradient(52vw 40vw at 24% 46%, #28282c, #151517 55%, transparent 80%), var(--bg); padding-block: clamp(32px, 4vw, 64px) clamp(56px, 6vw, 96px); }
+  .cfg-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 96px); align-items: start; }
+  .cfg-head { grid-column: 2; }
+  .cfg-head .lead { margin-top: 16px; max-width: 28em; }
+  .cfg-view { grid-column: 1; grid-row: 1 / 3; position: sticky; top: calc(var(--head) + 16px); }
+  .wheel-finder { width: min(100%, calc(100svh - 230px)); min-width: 320px; margin-inline: auto; }
+  .wheel-finder .wheel-controls { left: 50%; translate: -50% 0; bottom: -44px; }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; margin-top: 56px; border-top: 1px solid var(--line-2); }
+  .nums > div { padding: 14px 0; }
+  .nums > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+  .nums dt { font-size: 14px; color: var(--mute); }
+  .nums dd { font-size: 24px; }
+  .cfg-form { grid-column: 2; display: grid; gap: 26px; scroll-margin-top: calc(var(--head) + 24px); }
+  .cfg .size { font-size: clamp(60px, 9.4vw, 152px); }
+  .cfg .size label:hover span { color: var(--ink); }
+  .cfg .size label:focus-within span { color: var(--ink); }
+  .as-typed { margin-top: 14px; font-weight: 600; }
+  .field { display: grid; gap: 8px; }
+  .field > label { font-weight: 600; font-size: 15px; }
+  .field input, .field textarea { width: 100%; min-height: 52px; padding: 13px 16px; background: var(--bg); border: 1px solid #6b6b73; border-radius: var(--r); font-size: 17px; line-height: 1.4; resize: vertical; }
+  .field input:hover, .field textarea:hover { border-color: var(--silver); }
+  .field ::placeholder { color: #85858e; opacity: 1; }
+  .field [aria-invalid='true'] { border-color: #ff5c61; }
+  .typed { margin-top: 26px; }
+  .typed-row { display: flex; gap: 10px; }
+  .msg { font-size: 15px; color: var(--silver); min-height: 1.5em; line-height: 1.5; }
+  [aria-invalid='true'] ~ .msg, .msg[data-error] { color: #ff8a8d; }
+  .check { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; width: fit-content; position: relative; }
+  .check input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
+  .box { width: 24px; height: 24px; border: 1px solid #85858e; border-radius: var(--r); display: grid; place-items: center; }
+  .box .icon { visibility: hidden; }
+  .check input:checked + .box { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .check input:checked + .box .icon { visibility: visible; }
+  .check input:focus-visible + .box { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .cfg .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .go { justify-self: start; }
+  [hidden] { display: none !important; }
+
+  .request { padding-block: clamp(48px, 5.4vw, 88px); }
+  .request h2 { font-weight: 650; font-size: 18px; }
+  .request h2:focus { outline: none; }
+  .req-line { display: flex; flex-wrap: wrap; gap: 0 0.5em; font-size: clamp(44px, 7.6vw, 132px); margin-block: 8px clamp(24px, 3vw, 48px); }
+  .req-line span + span { color: #6a6a72; }
+  .req-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px clamp(32px, 6vw, 112px); border-top: 2px solid var(--bg); padding-top: 28px; }
+  .say { font-size: clamp(20px, 1.9vw, 30px); line-height: 1.4; font-weight: 550; letter-spacing: -0.01em; margin-bottom: 18px; overflow-wrap: anywhere; }
+  .req-actions { display: grid; gap: 12px; align-content: start; }
+  .req-small { display: flex; gap: 28px; }
+
+  .guide-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 96px); align-items: center; }
+  .draw { width: 100%; height: auto; fill: none; stroke: var(--mute); stroke-width: 1.6; overflow: visible; }
+  .draw .body { stroke: #1c1c1f; }
+  .draw .cords { stroke: #3a3a40; stroke-width: 1; opacity: 0; transition: opacity 0.3s, stroke 0.3s; }
+  .draw .ink { stroke: #77777f; }
+  .draw .rim-ink { stroke: #77777f; transition: stroke 0.3s; }
+  .draw .cut { fill: #26262a; stroke: #85858e; }
+  .draw .axis { stroke: #55555c; stroke-width: 1; }
+  .draw text { stroke: none; fill: var(--ink); font-family: var(--mono); font-weight: 500; font-size: 30px; }
+  .draw .side-text { font-family: var(--display); font-weight: 400; font-size: unset; }
+  .draw tspan { fill: #8b8b94; transition: fill 0.25s; }
+  .draw tspan[data-part] { cursor: pointer; }
+  .draw .dim { opacity: 0; transition: opacity 0.3s; }
+  .draw .dim path { stroke: var(--red); stroke-width: 3; }
+  .draw .dim .ext { stroke: var(--silver); stroke-width: 1; stroke-dasharray: 5 6; }
+  .draw[data-active='width'] [data-dim='width'], .draw[data-active='aspect'] [data-dim='aspect'], .draw[data-active='radial'] [data-dim='radial'], .draw[data-active='rim'] [data-dim='rim'] { opacity: 1; }
+  .draw[data-active='width'] tspan[data-part='width'], .draw[data-active='aspect'] tspan[data-part='aspect'], .draw[data-active='radial'] tspan[data-part='radial'], .draw[data-active='rim'] tspan[data-part='rim'] { fill: #fff; }
+  .draw[data-active='radial'] .cords { opacity: 1; stroke: #b3262c; }
+  .draw[data-active='rim'] .rim-ink { stroke: var(--ink); }
+  .parts button { position: relative; display: grid; grid-template-columns: clamp(84px, 7.6vw, 132px) 1fr; gap: 20px; align-items: center; width: 100%; text-align: left; padding-block: 20px; border-top: 1px solid var(--line); color: var(--mute); transition: color 0.2s; }
+  .parts button::before { content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+  .parts [aria-pressed='true'] { color: var(--ink); }
+  .parts [aria-pressed='true']::before { transform: scaleX(1); }
+  .parts .val { font-size: clamp(44px, 4vw, 68px); }
+  .parts strong { display: block; font-weight: 650; font-size: 18px; color: var(--ink); }
+  .parts .txt { font-size: 16px; line-height: 1.5; display: block; color: var(--mute); }
+
+  .help-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 48px clamp(32px, 6vw, 112px); align-items: center; }
+  .places { margin-block: 32px; }
+  .places li { padding-block: 18px; border-top: 1px solid var(--line); }
+  .places strong { font-size: 19px; font-weight: 650; }
+  .places p { color: var(--silver); max-width: 36em; }
+  .placard svg { width: 100%; height: auto; }
+  .placard .plate { fill: #e9e9ec; }
+  .placard .rule { stroke: #85858e; stroke-width: 1.5; }
+  .placard .blank { stroke: #b9b9c0; stroke-width: 10; }
+  .placard .mark { fill: none; stroke: var(--red); stroke-width: 4; }
+  .placard text { fill: #151517; font-family: var(--body); }
+  .placard .t1 { font-weight: 750; font-size: 25px; } .placard .t2 { font-weight: 650; font-size: 17px; } .placard .t3 { font-weight: 600; font-size: 20px; }
+  .placard .t4 { font-family: var(--mono); font-size: 32px; font-weight: 500; }
+
+  @media (max-width: 999px) {
+    .cfg-grid, .req-grid, .guide-grid, .help-grid { grid-template-columns: minmax(0, 1fr); }
+    .cfg-head, .cfg-view, .cfg-form { grid-column: 1; grid-row: auto; }
+    .cfg-view { position: static; }
+    .wheel-finder { width: min(86vw, 520px); min-width: 0; margin-top: -8px; }
+    .cfg .size { font-size: clamp(60px, 19.4vw, 168px); }
+    .request, .guide .sec-head { scroll-margin-top: var(--head); }
+  }
+  @media (max-width: 767px) {
+    .cfg .opts { grid-template-columns: minmax(0, 1fr); }
+    .go { justify-self: stretch; }
+    .wheel-finder .wheel-controls { bottom: -40px; }
+    .nums { margin-top: 44px; }
+    .nums dd { font-size: 21px; }
+    .draw text { font-size: 38px; }
+    .parts button { grid-template-columns: 92px 1fr; gap: 14px; padding-block: 16px; }
+  }
+</style>

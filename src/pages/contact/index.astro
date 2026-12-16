@@ -1,0 +1,99 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Hours from '../../components/Hours.astro';
+import Map from '../../components/Map.astro';
+import Faq from '../../components/Faq.astro';
+import tread from '../../assets/img/tread.jpg';
+import { business, fullAddress } from '../../data/business';
+import { faqs } from '../../data/faq';
+import { href } from '../../lib/site';
+---
+<Base title="Hours, directions and phone | Rob's Tires, Baltimore" description="Call Rob's Tires at (410) 752-0101 or visit 407 N Exeter Street, Baltimore, MD 21202. Monday to Friday 9 AM to 6 PM, Saturday 10 AM to 6 PM." page="contact" overlay>
+  <section class="ct-head">
+    <Picture src={tread} alt="" formats={['avif', 'webp']} widths={[700, 1200, 1800]} sizes="(max-width: 999px) 100vw, 60vw" quality={62} loading="eager" fetchpriority="high" />
+    <div class="wrap">
+      <h1 class="ct-h1">Call the shop</h1>
+      <a class="display phone" href={business.tel}>{business.phone}</a>
+      <p class="ct-status"><span data-status>Mon to Fri 9 AM to 6 PM, Sat 10 AM to 6 PM</span></p>
+      <p class="lead">Calling is the fastest way to find out what is in stock. Have your tire size ready if you know it.</p>
+    </div>
+  </section>
+
+  <section class="light ct-req" aria-labelledby="req-h">
+    <div class="wrap">
+      <div>
+        <h2 id="req-h" data-req-title>Know your size? Build a request first</h2>
+        <p class="say" id="saved" data-saved>Pick a size, how many, and new or used. You get one sentence to read out on the phone.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ink-light" type="button" data-copy-from="#saved" data-saved-copy hidden><Icon name="copy" /><span data-copy-label aria-live="polite">Copy request</span></button>
+        <a class="btn btn-line" href={href('/tire-finder/')} data-saved-link>Open the Tire Finder<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="visit-h">
+    <div class="wrap visit">
+      <div>
+        <h2 id="visit-h" class="display h-lg">Pull up</h2>
+        <p class="where">{business.street}<br />{business.city}, {business.region} {business.zip}</p>
+        <div class="ct-links">
+          <a class="btn btn-red" href={business.links.directions} target="_blank" rel="noopener"><Icon name="pin" />Google Maps</a>
+          <a class="btn btn-line" href={business.links.apple} target="_blank" rel="noopener"><Icon name="pin" />Apple Maps</a>
+          <button class="btn btn-line" type="button" data-copy={fullAddress}><Icon name="copy" /><span data-copy-label aria-live="polite">Copy address</span></button>
+        </div>
+        <h3 class="ct-sub">Hours</h3>
+        <Hours />
+        <p class="soft" style="margin-top:16px">Holiday hours are not published. Call first.</p>
+      </div>
+      <Map />
+    </div>
+  </section>
+
+  <section class="sec sec-2" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <h2 id="faq-h" class="display h-lg">Good to know</h2>
+      <Faq items={faqs.contact} />
+    </div>
+  </section>
+  <script>
+    // bring over the request written in the Tire Finder, if there is one
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem('rt-request'); } catch { /* storage is off */ }
+    if (saved) {
+      document.querySelector('[data-req-title]')!.textContent = 'Your request, ready to read out';
+      document.querySelector('[data-saved]')!.textContent = saved;
+      document.querySelector<HTMLElement>('[data-saved-copy]')!.hidden = false;
+      document.querySelector('[data-saved-link]')!.firstChild!.textContent = 'Change it';
+    }
+  </script>
+</Base>
+
+<style is:global>
+  [hidden] { display: none !important; }
+  .ct-head { position: relative; overflow: hidden; display: grid; align-items: end; min-height: min(84svh, 860px); padding-block: calc(var(--head) + 48px) clamp(40px, 5vw, 72px); }
+  .ct-head picture img { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: cover; object-position: 40% 30%; }
+  .ct-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 38%, transparent 72%), linear-gradient(0deg, var(--bg) 4%, rgb(9 9 11 / 0.2) 62%); }
+  .ct-head .wrap { position: relative; z-index: 1; }
+  .ct-h1 { font-weight: 600; font-size: clamp(18px, 1.5vw, 24px); color: var(--silver); }
+  .phone { display: inline-block; font-size: clamp(52px, 13.2vw, 248px); line-height: 1.08; white-space: nowrap; background: linear-gradient(var(--red), var(--red)) 0 97% / 0 5px no-repeat; transition: background-size 0.5s var(--ease); }
+  .phone:hover { background-size: 100% 5px; }
+  .ct-status { font-weight: 600; font-size: clamp(19px, 1.6vw, 24px); margin-top: 16px; }
+  .ct-head .lead { margin-top: 8px; }
+  .ct-req { padding-block: clamp(36px, 4vw, 60px); }
+  .ct-req .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px clamp(32px, 6vw, 112px); align-items: center; }
+  .ct-req h2 { font-weight: 650; font-size: 18px; margin-bottom: 6px; }
+  .ct-req .say { font-size: clamp(19px, 1.6vw, 25px); line-height: 1.45; max-width: 42em; overflow-wrap: anywhere; }
+  .btn-ink-light { background: var(--bg); color: var(--ink); }
+  .btn-ink-light:hover { background: #2a2a2e; }
+  .ct-links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ct-sub { font-weight: 650; font-size: 18px; margin: 40px 0 6px; }
+  @media (max-width: 999px) {
+    .ct-head picture img { width: 100%; }
+    .ct-head::after { background: linear-gradient(0deg, var(--bg) 22%, rgb(9 9 11 / 0.25) 78%); }
+    .ct-req .wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) { .phone { font-size: 15.6vw; } .ct-links .btn { flex: 1 1 auto; } }
+</style>
