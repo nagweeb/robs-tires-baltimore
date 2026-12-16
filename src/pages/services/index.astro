@@ -59,7 +59,7 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
           <svg viewBox="0 0 520 210" role="img" aria-label="Tire cross-section with the tread, shoulder and sidewall labeled">
             <path class="cutline" d="M70 196C44 150 46 96 74 66C88 50 106 46 130 44H390C414 46 432 50 446 66C474 96 476 150 450 196H432C450 150 446 110 426 92C412 80 396 78 372 78H148C124 78 108 80 94 92C74 110 70 150 88 196Z" />
             <path class="groove" d="M176 45v14M222 45v14M298 45v14M344 45v14" />
-            <path class="tick" d="M130 30H390M130 24v12M390 24v12M404 34L440 14M470 128H500" />
+            <path class="tick" d="M130 30H390M130 24v12M390 24v12M404 34L440 14" />
             <text x="260" y="20" class="note" text-anchor="middle">Tread</text><text x="446" y="20" class="note">Shoulder</text><text x="414" y="168" class="note" text-anchor="end">Sidewall</text>
             <path class="tick" d="M420 162L452 150" />
           </svg>
@@ -157,7 +157,10 @@ const halfWidth = { ...full, widths: [480, 800, 1200], sizes: '(max-width: 999px
   .explode { position: relative; padding-top: clamp(40px, 5vw, 80px); }
   .explode .num { position: absolute; left: 0; top: clamp(32px, 4vw, 64px); z-index: 0; color: #2f2f34; }
   .explode img { position: relative; height: auto; object-fit: contain; }
-  .explode ul { display: flex; justify-content: space-between; font-weight: 600; color: var(--silver); border-top: 1px solid var(--line-2); padding-top: 14px; }
+  .explode ul { position: relative; height: 52px; font-weight: 600; color: var(--silver); border-top: 1px solid var(--line-2); }
+  .explode li { position: absolute; top: 14px; left: 21%; translate: -50%; white-space: nowrap; }
+  .explode li:nth-child(2) { left: 47%; } .explode li:nth-child(3) { left: 81%; }
+  .explode li::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 1px); height: 26px; border-left: 1px solid var(--line-2); }
   .inset { border-radius: var(--r); height: auto !important; aspect-ratio: 21 / 9; margin-bottom: var(--gap-section); }
 
   @media (max-width: 999px) {

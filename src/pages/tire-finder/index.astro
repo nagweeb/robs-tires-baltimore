@@ -159,7 +159,7 @@ const parts = [
   .field [aria-invalid='true'] { border-color: #ff5c61; }
   .typed { margin-top: 26px; }
   .typed-row { display: flex; gap: 10px; }
-  .msg { font-size: 15px; color: var(--silver); min-height: 1.5em; line-height: 1.5; }
+  .msg { font-size: 15px; color: var(--silver); line-height: 1.5; }
   [aria-invalid='true'] ~ .msg, .msg[data-error] { color: #ff8a8d; }
   .check { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; width: fit-content; position: relative; }
   .check input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
@@ -191,7 +191,7 @@ const parts = [
   .draw .cut { fill: #26262a; stroke: #85858e; }
   .draw .axis { stroke: #55555c; stroke-width: 1; }
   .draw text { stroke: none; fill: var(--ink); font-family: var(--mono); font-weight: 500; font-size: 30px; }
-  .draw .side-text { font-family: var(--display); font-weight: 400; font-size: unset; }
+  .draw .side-text { font-family: var(--display); font-weight: 400; }
   .draw tspan { fill: #8b8b94; transition: fill 0.25s; }
   .draw tspan[data-part] { cursor: pointer; }
   .draw .dim { opacity: 0; transition: opacity 0.3s; }
@@ -237,7 +237,7 @@ const parts = [
     .wheel-finder .wheel-controls { bottom: -40px; }
     .nums { margin-top: 44px; }
     .nums dd { font-size: 21px; }
-    .draw text { font-size: 38px; }
+    .draw .dim text { font-size: 38px; }
     .parts button { grid-template-columns: 92px 1fr; gap: 14px; padding-block: 16px; }
   }
 </style>

@@ -62,10 +62,10 @@ export function guideSvg({ width, aspect, rim }: TireSize): string {
 <path class="ink" d="${tread}"/>
 <circle class="ink" cx="${cx}" cy="${cy}" r="${R}"/>
 <g class="rim-ink"><circle cx="${cx}" cy="${cy}" r="${n(r)}"/><circle cx="${cx}" cy="${cy}" r="${n(r - 9)}"/><circle cx="${cx}" cy="${cy}" r="30"/><path d="${spokes}"/></g>
-<text class="side-text" font-size="${n(font)}" text-anchor="middle"><textPath href="#size-arc" startOffset="50%"><tspan data-part="width">${width}</tspan><tspan class="slash">/</tspan><tspan data-part="aspect">${aspect}</tspan><tspan data-part="radial" dx="5">R</tspan><tspan data-part="rim" dx="2">${rim}</tspan></textPath></text>
+<text class="side-text" style="font-size:${n(font)}px" text-anchor="middle"><textPath href="#size-arc" startOffset="50%"><tspan data-part="width">${width}</tspan><tspan class="slash">/</tspan><tspan data-part="aspect">${aspect}</tspan><tspan data-part="radial" dx="5">R</tspan><tspan data-part="rim" dx="2">${rim}</tspan></textPath></text>
 ${half(-1)}${half(1)}
 <path class="rim-ink" d="${well(-1)}${well(1)}"/>
-<path class="axis" d="M${cx - 20} ${cy}H${cx + 20}M${cx} ${cy - 20}V${cy + 20}M${n(l - 12)} ${cy}H${n(e + 12)}"/>
+<path class="axis" d="M${cx - 20} ${cy}H${cx + 20}M${cx} ${cy - 20}V${cy + 20}M${n(l + w * 0.06)} ${n(beadT)}V${n(beadB)}M${n(e - w * 0.06)} ${n(beadT)}V${n(beadB)}"/>
 <g class="dim" data-dim="width"><path class="ext" d="M${n(l)} ${n(top + 30)}V26M${n(e)} ${n(top + 30)}V26"/>${dim(l, 38, e, 38)}<text x="${n(e + 16)}" y="48">${width} mm</text></g>
 <g class="dim" data-dim="aspect"><path class="ext" d="M${n(e - 14)} ${n(top)}H${n(out + 10)}M${n(e - 4)} ${n(beadT)}H${n(out + 10)}"/>${dim(out, top, out, beadT)}<text x="${n(sx)}" y="${n(beadT + 62)}" text-anchor="middle">${aspect}% = ${Math.round(side)} mm</text></g>
 <g class="dim" data-dim="radial"><path class="ext" d="M${n(l + 10)} ${n(top + 9)}H${n(e - 10)}M${n(l + 10)} ${n(cy + R - 9)}H${n(e - 10)}"/><text x="${n(sx)}" y="${cy + 10}" text-anchor="middle">Radial cords</text></g>

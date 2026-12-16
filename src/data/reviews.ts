@@ -14,5 +14,5 @@ export const reviews = [
 export const themes = [
   { label: 'Quick service', text: 'About half of the written reviews bring up speed. Several say under 20 minutes.' },
   { label: 'Fair prices', text: 'More than a third mention the price, nearly always as a good one.' },
-  { label: 'Friendly people', text: 'Another third talk about how they were treated. Rob comes up by name.' },
+  { label: 'Friendly people', text: 'Just as many talk about how they were treated. Rob comes up by name.' },
 ];
