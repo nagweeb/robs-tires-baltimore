@@ -1,4 +1,4 @@
-name: Portfolio production checks
+name: Chrome tire and wheel checks
 on:
   push:
     branches: ["qa/portfolio-e0126109"]
@@ -7,6 +7,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     env:
       SITE_URL: https://${{ github.repository_owner }}.github.io
       BASE_PATH: /${{ github.event.repository.name }}
@@ -24,3 +25,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: test -s dist/index.html
+      - run: google-chrome --version
+      - run: node scripts/qa.mjs
