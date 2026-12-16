@@ -19,7 +19,9 @@ const guide = $<SVGElement>('[data-guide]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const fresh = (): Selection => ({ ...DEFAULT, size: { ...DEFAULT.size } });
-let state: Selection = { ...fresh(), ...fromQuery(location.search) };
+const initial = fromQuery(location.search);
+let state: Selection = { ...fresh(), ...initial };
+if (initial.size || initial.custom) typed.value = sizeLabel(state);
 let wheel: WheelHandle | null = null;
 let drawn = formatSize(DEFAULT.size);
 
@@ -36,6 +38,11 @@ const set = (sel: string, text: string) => { $(sel).textContent = text; };
 
 function render(save = true) {
   const shape = metric(state);
+  // The parser also accepts widths ending in zero, absent from the usual list.
+  const width = String(state.size.width);
+  if (![...selects.width.options].some((option) => option.value === width)) {
+    selects.width.add(new Option(width, width));
+  }
   // controls
   for (const k of ['width', 'aspect', 'rim'] as const) selects[k].value = String(state.size[k]);
   for (const r of form.querySelectorAll<HTMLInputElement>('[name="qty"]')) r.checked = Number(r.value) === state.qty;
@@ -83,7 +90,7 @@ function useTyped() {
   if (!p.ok) { error(p.error); return false; }
   error('');
   if (p.size) { state.size = p.size; state.custom = null; } else state.custom = p.custom;
-  typed.value = '';
+  typed.value = sizeLabel(state);
   msg.textContent = `Set to ${sizeLabel(state)}.`;
   render();
   return true;
@@ -96,10 +103,10 @@ const goTo = (el: Element, focus?: HTMLElement) => {
 
 form.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement;
-  if (t.name in selects) { state.size = { ...state.size, [t.name]: Number(t.value) }; state.custom = null; error(''); }
+  if (t.name in selects) { state.size = { ...state.size, [t.name]: Number(t.value) }; state.custom = null; typed.value = sizeLabel(state); error(''); }
   else if (t.name === 'qty') state.qty = Number(t.value);
   else if (t.name === 'type') state.condition = t.value as Condition;
-  else if (t.name === 'unknown') { state.unknown = t.checked; error(''); typed.value = ''; }
+  else if (t.name === 'unknown') { state.unknown = t.checked; error(''); typed.value = state.unknown ? '' : sizeLabel(state); }
   else return;
   render();
   if (t.name === 'unknown' && t.checked) vehicle.focus();
@@ -107,7 +114,7 @@ form.addEventListener('change', (e) => {
 form.addEventListener('input', (e) => {
   if (e.target === vehicle) state.vehicle = vehicle.value;
   else if (e.target === notes) state.notes = notes.value;
-  else { if (e.target === typed && typed.hasAttribute('aria-invalid')) error(''); return; }
+  else { if (e.target === typed && msg.textContent) error(''); return; }
   render();
 });
 $('[data-use]').addEventListener('click', () => { if (!useTyped()) typed.focus(); });
@@ -118,8 +125,12 @@ typed.addEventListener('keydown', (e) => {
 });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (!state.unknown && typed.value.trim() && !useTyped()) { typed.focus(); return; }
-  render();
+  if (!state.unknown && typed.value.trim() && typed.value !== sizeLabel(state)) {
+    if (!useTyped()) { typed.focus(); return; }
+  } else {
+    if (!state.unknown) { typed.value = sizeLabel(state); error(''); }
+    render();
+  }
   goTo($('#request'), $('#request-h'));
 });
 
@@ -135,6 +146,8 @@ $('[data-reset]').addEventListener('click', () => {
 });
 $('[data-no-size]').addEventListener('click', () => {
   state.unknown = true;
+  typed.value = '';
+  error('');
   render();
   goTo($('#configure'), vehicle);
 });

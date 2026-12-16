@@ -46,10 +46,16 @@ export async function copy(text: string) {
     const t = Object.assign(document.createElement('textarea'), { value: text });
     t.style.cssText = 'position:fixed;opacity:0';
     document.body.append(t);
-    t.select();
-    const ok = document.execCommand('copy');
-    t.remove();
-    return ok;
+    const previous = document.activeElement;
+    try {
+      t.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      t.remove();
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+    }
   }
 }
 document.addEventListener('click', async (e) => {
@@ -57,12 +63,17 @@ document.addEventListener('click', async (e) => {
   if (!b) return;
   const text = b.dataset.copy ?? document.querySelector(b.dataset.copyFrom!)?.textContent?.trim() ?? '';
   const ok = await copy(text);
+  if (!ok && b.dataset.copyFrom) {
+    const source = document.querySelector(b.dataset.copyFrom);
+    const selection = window.getSelection();
+    if (source && selection) selection.selectAllChildren(source);
+  }
   const out = b.querySelector<HTMLElement>('[data-copy-label]')!;
   out.dataset.idle ??= out.textContent!;
-  out.textContent = ok ? 'Copied' : 'Select the text to copy it';
+  out.textContent = ok ? 'Copied' : 'Copy manually';
   b.toggleAttribute('data-copied', ok);
   clearTimeout(Number(b.dataset.timer));
-  b.dataset.timer = String(setTimeout(() => { out.textContent = out.dataset.idle!; b.removeAttribute('data-copied'); }, 2200));
+  b.dataset.timer = String(setTimeout(() => { out.textContent = out.dataset.idle!; b.removeAttribute('data-copied'); }, ok ? 2200 : 6000));
 });
 
 // ---- one quiet reveal per section

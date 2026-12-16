@@ -152,6 +152,13 @@ for (const [w, h] of Object.entries(widths)) {
   ok(await p.evaluate(() => document.activeElement.id) === 'typed', 'submit stops on invalid size');
   await type('P235/65ZR17 104H');
   ok(await p.locator('[data-sum-size]').innerText() === '235/65R17' && !(await p.locator('#typed').getAttribute('aria-invalid')), 'typed size accepted');
+  ok(await p.inputValue('#typed') === '235/65R17', 'manual size stays visible');
+  await type('200/55R16');
+  ok(await p.inputValue('.cfg [name=width]') === '200', 'manual width appears in the list');
+  await type('205/55R16');
+  ok(await p.inputValue('#typed') === '205/55R16', 'typed value replaces example');
+  await p.selectOption('.cfg [name=rim]', '17');
+  ok(await p.inputValue('#typed') === '205/55R17', 'dropdown updates manual field');
   await type('33x12.50R20');
   ok((await text()).includes('two 33x12.50R20 tires') && await p.locator('[data-custom]').isVisible(), 'flotation size kept as typed');
   await p.selectOption('.cfg [name=width]', '225'); await p.selectOption('.cfg [name=aspect]', '45'); await p.selectOption('.cfg [name=rim]', '17');

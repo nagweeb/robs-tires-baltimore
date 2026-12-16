@@ -99,6 +99,9 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
     return null;
   }
 
+  // A context loss during the async model load may already have activated the viewer.
+  if (stage.dataset.viewer) { renderer.dispose(); return null; }
+
   const root = new THREE.Group();
   const spin = new THREE.Group();
   const fixed = new THREE.Group();
@@ -228,24 +231,29 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   let visible = true, frame = 0, last = 0, awake = 0;
   const LIMIT = 1.22;
 
+  const canDraw = () => visible && !document.hidden && !stage.dataset.viewer;
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
   const wake = (seconds = 2.5) => {
     awake = Math.max(awake, performance.now() + seconds * 1000);
-    if (!frame && visible && !document.hidden) { last = 0; frame = requestAnimationFrame(tick); }
+    if (!frame && canDraw()) { last = 0; frame = requestAnimationFrame(tick); }
   };
 
   let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2);
   let slow = 0;
   const resize = () => {
     const s = Math.round(stage.clientWidth);
-    if (!s) return;
+    if (!s || stage.dataset.viewer) return;
     renderer.setPixelRatio(dpr);
     renderer.setSize(s, s, false);
-    renderer.render(scene, camera);
     wake();
   };
 
   function tick(now: number) {
     frame = 0;
+    if (!canDraw()) return;
     const raw = last ? now - last : 16;
     const dt = Math.min(raw / 1000, 0.05);
     last = now;
@@ -284,13 +292,13 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
     renderer.render(scene, camera);
 
     const moving = !paused || dragging || before !== shaped || now < awake;
-    if (moving && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (moving && !frame && canDraw()) frame = requestAnimationFrame(tick);
   }
 
   // horizontal drags turn the wheel, vertical swipes still scroll the page
   let px = 0, pt = 0;
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || stage.dataset.viewer) return;
     dragging = true; yawGoal = null; yawV = 0; px = e.clientX; pt = e.timeStamp;
     canvas.setPointerCapture(e.pointerId);
     stage.dataset.drag = '';
@@ -321,7 +329,7 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
 
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     addEventListener('pointermove', (e) => {
-      if (calm.matches || !visible) return;
+      if (calm.matches || paused || !canDraw()) return;
       aimX = (e.clientX / innerWidth) * 2 - 1;
       aimY = (e.clientY / innerHeight) * 2 - 1;
       wake(1.2);
@@ -351,6 +359,7 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   const pauseBtn = stage.querySelector<HTMLButtonElement>('[data-wheel="pause"]');
   const setPaused = (v: boolean) => {
     paused = v;
+    if (v) { rollV = 0; aimX = aimY = 0; }
     pauseBtn?.setAttribute('aria-pressed', String(v));
     wake(2);
   };
@@ -364,20 +373,36 @@ export async function mountWheel(stage: HTMLElement): Promise<WheelHandle | null
   renderer.render(scene, camera);
   stage.dataset.state = 'ready';
 
-  new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(stage);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage.dataset.state = 'fallback'; visible = false; });
+  const sizeObserver = new ResizeObserver(resize);
+  const viewObserver = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (canDraw()) wake(); else stop();
+  });
+  sizeObserver.observe(stage);
+  viewObserver.observe(stage);
+  document.addEventListener('visibilitychange', () => { if (canDraw()) wake(); else stop(); });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    stage.dataset.state = 'fallback';
+    delete stage.dataset.drag;
+    dragging = visible = false;
+    stop();
+    sizeObserver.disconnect();
+    viewObserver.disconnect();
+    renderer.dispose();
+  }, { once: true });
   setPaused(paused);
 
   let label = formatSize(REF);
   return {
     setSize(size, text) {
-      goal.width = size.width;
-      goal.side = Math.max((size.width * size.aspect) / 100, 34);
-      goal.rim = (size.rim * 25.4) / 2;
-      if (calm.matches) Object.assign(shape, goal);
+      if (stage.dataset.viewer) return;
       const next = text ?? formatSize(size);
+      const side = Math.max((size.width * size.aspect) / 100, 34);
+      const rim = (size.rim * 25.4) / 2;
+      if (next === label && size.width === goal.width && side === goal.side && rim === goal.rim) return;
+      Object.assign(goal, { width: size.width, side, rim });
+      if (calm.matches) Object.assign(shape, goal);
       if (next !== label) {
         label = next;
         drawLettering(ctx, strip.width, strip.height, next);
