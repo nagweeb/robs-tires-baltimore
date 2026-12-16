@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+*.log
+.env
+qa/
+*.blend
+*.blend1

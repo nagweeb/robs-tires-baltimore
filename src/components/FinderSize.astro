@@ -1,0 +1,11 @@
+---
+import { ASPECTS, DEFAULT, RIMS, WIDTHS } from '../lib/tire';
+const d = DEFAULT.size;
+---
+<div class="size" role="group" aria-label="Tire size">
+  <label><select name="width" aria-label="Width in millimeters">{WIDTHS.map((v) => <option value={v} selected={v === d.width}>{v}</option>)}</select><span aria-hidden="true">Width</span></label>
+  <div class="sep" aria-hidden="true">/</div>
+  <label><select name="aspect" aria-label="Aspect ratio">{ASPECTS.map((v) => <option value={v} selected={v === d.aspect}>{v}</option>)}</select><span aria-hidden="true">Ratio</span></label>
+  <div class="r" aria-hidden="true">R</div>
+  <label><select name="rim" aria-label="Rim diameter in inches">{RIMS.map((v) => <option value={v} selected={v === d.rim}>{v}</option>)}</select><span aria-hidden="true">Rim</span></label>
+</div>

@@ -1,0 +1,23 @@
+---
+import { getImage } from 'astro:assets';
+import poster from '../assets/img/wheel.webp';
+import Icon from './Icon.astro';
+import { href } from '../lib/site';
+interface Props { mode: 'hero' | 'finder'; sizes: string; eager?: boolean }
+const { mode, sizes, eager = false } = Astro.props;
+const img = await getImage({ src: poster, widths: [480, 720, 1000, 1400], sizes, format: 'webp', quality: 82 });
+---
+<div class:list={['wheel', `wheel-${mode}`]} data-wheel-stage data-mode={mode} data-model={href('/models/wheel.glb')}>
+  <img
+    src={img.src} srcset={img.srcSet.attribute} sizes={sizes} width="1600" height="1600"
+    alt="Tire with Rob's Tires lettering on a split-spoke alloy wheel" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async"
+  />
+  <canvas aria-hidden="true"></canvas>
+  <div class="wheel-controls" role="group" aria-label="Turn the wheel">
+    <button type="button" data-wheel="left" aria-label="Turn left"><Icon name="left" /></button>
+    <span class="wheel-hint">Drag to turn</span>
+    <button type="button" data-wheel="right" aria-label="Turn right"><Icon name="right" /></button>
+    <button type="button" data-wheel="reset" aria-label="Reset view"><Icon name="reset" /></button>
+    <button type="button" data-wheel="pause" aria-label="Pause rotation" aria-pressed="false"><Icon name="pause" /><Icon name="play" /></button>
+  </div>
+</div>

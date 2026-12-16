@@ -1,0 +1,12 @@
+---
+import { DEFAULT, QTYS, conditionLabel, type Condition } from '../lib/tire';
+interface Props { max?: number }
+const { max = 6 } = Astro.props;
+const types: Condition[] = ['new', 'used', 'either'];
+---
+<fieldset class="seg"><legend>How many</legend>
+  <div>{QTYS.filter((q) => q <= max).map((q) => <label><input type="radio" name="qty" value={q} checked={q === DEFAULT.qty} /><span>{q}</span></label>)}</div>
+</fieldset>
+<fieldset class="seg"><legend>New or used</legend>
+  <div>{types.map((t) => <label><input type="radio" name="type" value={t} checked={t === DEFAULT.condition} /><span>{t === 'either' ? 'Either' : conditionLabel(t)}</span></label>)}</div>
+</fieldset>

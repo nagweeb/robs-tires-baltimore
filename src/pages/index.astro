@@ -1,0 +1,118 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Wheel from '../components/Wheel.astro';
+import Wall from '../components/Wall.astro';
+import Icon from '../components/Icon.astro';
+import FinderSize from '../components/FinderSize.astro';
+import FinderOptions from '../components/FinderOptions.astro';
+import Hours from '../components/Hours.astro';
+import Map from '../components/Map.astro';
+import { business } from '../data/business';
+import { services } from '../data/services';
+import { reviews } from '../data/reviews';
+import { href } from '../lib/site';
+
+const link = (to: string) => (to === 'tel' ? business.tel : href(to));
+const [main, ...rest] = reviews;
+---
+<Base title="Rob's Tires | New and used tires in Baltimore, MD" description="New and used tires, mounting, balancing, flat repair and rims at 407 N Exeter Street, Baltimore. Open Monday to Saturday. Call (410) 752-0101." page="home" overlay>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="place rise">Baltimore, MD</p>
+        <h1 class="display rise"><span>Back on</span><span>the road.</span></h1>
+        <p class="lead rise">New and used tires, mounting, balancing and repairs in Baltimore, Maryland.</p>
+        <div class="btn-row rise">
+          <a class="btn btn-red" href={href('/tire-finder/')}>Find Your Tires</a>
+          <a class="btn btn-line" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+        </div>
+      </div>
+      <Wheel mode="hero" eager sizes="(max-width: 767px) 124vw, 74vw" />
+    </div>
+  </section>
+
+  <section class="spec" aria-label="Shop details">
+    <div class="wrap">
+      <dl>
+        <div><dt>Today</dt><dd><span data-today>Mon to Fri 9 AM to 6 PM</span><small data-status>Saturday 10 AM to 6 PM, Sunday closed</small></dd></div>
+        <div><dt>Address</dt><dd>{business.street}<small>{business.city}, {business.region} {business.zip}</small></dd></div>
+        <div><dt>Phone</dt><dd><a href={business.tel}>{business.phone}</a><small>Call ahead for your size</small></dd></div>
+        <div class="spec-go"><dt class="sr">Directions</dt><dd><a class="btn btn-line" href={business.links.directions} target="_blank" rel="noopener"><Icon name="pin" />Get directions</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="services-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="services-h" class="display h-lg">What the shop does</h2></div>
+      <div class="picker" data-picker>
+        {services.map((s, i) => (
+          <Fragment>
+            <button class="picker-btn" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`panel-${s.id}`} style={`grid-row:${i + 1}`}>
+              <span class="mono">0{i + 1}</span><span>{s.title}</span>
+            </button>
+            <div class="picker-panel" id={`panel-${s.id}`} data-on={i === 0 ? '' : undefined}>
+              <div class="shot"><Picture src={s.image} alt={s.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(max-width: 999px) 92vw, 54vw" quality={62} style={`object-position:${s.focus}`} loading="lazy" /></div>
+              <div class="picker-text"><p>{s.short}</p><a class="btn btn-line" href={link(s.cta.to)}>{s.cta.label}<Icon name={s.cta.to === 'tel' ? 'phone' : 'arrow'} /></a></div>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec light home-finder" aria-labelledby="finder-h">
+    <form class="wrap" action={href('/tire-finder/')} method="get" data-home-finder>
+      <div class="row">
+        <div><h2 id="finder-h" class="display h-md">What size are you running?</h2><p class="lead">Tap a number to change it. Yours is printed on the side of the tire.</p></div>
+        <a class="link" href={href('/tire-finder/?size=unknown#help')}>I don't know my tire size</a>
+      </div>
+      <FinderSize />
+      <div class="opts"><FinderOptions max={4} /><button class="btn btn-red" type="submit">Ask About Availability<Icon name="arrow" /></button></div>
+    </form>
+  </section>
+
+  <section class="wall" aria-labelledby="local-h">
+    <Wall />
+    <div class="wrap">
+      <h2 id="local-h" class="display h-xl">Keeping<br />Baltimore<br />moving.</h2>
+      <p class="lead">A tire shop in a brick garage on N Exeter Street, just off Orleans Street. People pull up with a flat or a worn set, and reviewers keep saying the same thing: it was quick.</p>
+      <a class="link" href={href('/about/')}>About the shop<Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="reviews-h">
+    <div class="wrap">
+      <h2 id="reviews-h" class="sr">Customer reviews</h2>
+      <div class="quotes">
+        <figure class="quote-main" data-reveal><blockquote>&ldquo;{main.quote}&rdquo;</blockquote><figcaption>{main.name}, Google review</figcaption></figure>
+        <div class="quote-side" data-reveal>
+          {rest.slice(0, 3).map((r) => <figure><blockquote>&ldquo;{r.quote}&rdquo;</blockquote><figcaption>{r.name}, Google review</figcaption></figure>)}
+        </div>
+      </div>
+      <div class="rating">
+        <b>{business.rating.value}</b>
+        <p>out of 5 from {business.rating.count} Google reviews, as of {business.rating.checked}.</p>
+        <a class="btn btn-line" href={business.links.maps} target="_blank" rel="noopener">Read them on Google Maps</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-2" aria-labelledby="visit-h">
+    <div class="wrap visit">
+      <div>
+        <h2 id="visit-h" class="display h-lg">Find the shop</h2>
+        <p class="where">{business.street}<br />{business.city}, {business.region} {business.zip}</p>
+        <Hours />
+        <div class="btn-row">
+          <a class="btn btn-red" href={business.tel}><Icon name="phone" />Call the Shop</a>
+          <a class="btn btn-line" href={business.links.directions} target="_blank" rel="noopener"><Icon name="pin" />Get directions</a>
+        </div>
+        <p class="soft" style="margin-top:20px">Need a certain size? Call before you drive over so the shop can check.</p>
+      </div>
+      <Map />
+    </div>
+  </section>
+  <script>import '../scripts/home.ts';</script>
+</Base>

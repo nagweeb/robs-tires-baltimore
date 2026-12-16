@@ -1,0 +1,17 @@
+---
+import { getImage } from 'astro:assets';
+import wide from '../assets/img/wall-wide.jpg';
+import tall from '../assets/img/wall-tall.jpg';
+const w = { src: wide, widths: [1000, 1500, 2000, 2400], quality: 66 };
+const t = { src: tall, widths: [480, 800, 1200], quality: 66 };
+const [wa, ww, ta, tw] = await Promise.all([
+  getImage({ ...w, format: 'avif' }), getImage({ ...w, format: 'webp' }), getImage({ ...t, format: 'avif' }), getImage({ ...t, format: 'webp' }),
+]);
+const phone = '(max-width: 767px)';
+---
+<picture>
+  <source media={phone} type="image/avif" srcset={ta.srcSet.attribute} sizes="100vw" />
+  <source media={phone} type="image/webp" srcset={tw.srcSet.attribute} sizes="100vw" />
+  <source type="image/avif" srcset={wa.srcSet.attribute} sizes="100vw" />
+  <img src={ww.src} srcset={ww.srcSet.attribute} sizes="100vw" width={wide.width} height={wide.height} alt="Studio illustration of stacked tires and an alloy wheel against a dark painted brick wall" loading="lazy" decoding="async" />
+</picture>

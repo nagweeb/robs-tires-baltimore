@@ -1,0 +1,128 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/global.css';
+import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import Wordmark from '../components/Wordmark.astro';
+import Icon from '../components/Icon.astro';
+import { business, studio } from '../data/business';
+import { services } from '../data/services';
+import { INDEXABLE, href } from '../lib/site';
+
+interface Props { title: string; description: string; page?: string; overlay?: boolean }
+const { title, description, page = '', overlay = false } = Astro.props;
+const nav = [
+  { id: 'services', label: 'Services', to: '/services/' },
+  { id: 'finder', label: 'Tire Finder', to: '/tire-finder/' },
+  { id: 'about', label: 'About', to: '/about/' },
+  { id: 'contact', label: 'Contact', to: '/contact/' },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(href('/og.jpg'), Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'TireShop', name: business.name, telephone: '+1-410-752-0101',
+  address: { '@type': 'PostalAddress', streetAddress: business.street, addressLocality: business.city, addressRegion: business.region, postalCode: business.zip, addressCountry: 'US' },
+  geo: { '@type': 'GeoCoordinates', latitude: business.geo.lat, longitude: business.geo.lng },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '18:00' },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/favicon-48.png')} sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="manifest" href={href('/site.webmanifest')} />
+    <meta name="theme-color" content="#09090B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rob's Tires. Back on the road. New and used tires at 407 N Exeter Street, Baltimore." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={anton} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    {INDEXABLE && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['site-header', { overlay }]} data-header>
+      <div class="bar">
+        <a class="brand" href={href('/')} aria-label="Rob's Tires, home"><Wordmark /></a>
+        <nav class="desk-nav" aria-label="Main">
+          {nav.map((n) => <a href={href(n.to)} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <a class="btn btn-red call" href={business.tel}><Icon name="phone" />Call the Shop</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+          <span class="menu-lines" aria-hidden="true"></span><span data-menu-label>Menu</span>
+        </button>
+      </div>
+      <div class="menu" id="menu" data-menu hidden>
+        <nav aria-label="Mobile">
+          <a href={href('/')} aria-current={page === 'home' ? 'page' : undefined}>Home</a>
+          {nav.map((n) => <a href={href(n.to)} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <div class="menu-foot">
+          <p data-status>Mon to Fri 9 AM to 6 PM, Sat 10 AM to 6 PM</p>
+          <p>{business.street}, {business.city}</p>
+          <a class="btn btn-red" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-top">
+        <div class="footer-brand">
+          <Wordmark />
+          <p>New and used tires, mounting, balancing and repairs in Baltimore.</p>
+          <a class="btn btn-red" href={business.tel}><Icon name="phone" />Call the Shop</a>
+        </div>
+        <nav aria-label="Footer">
+          <h2>Pages</h2>
+          <ul><li><a href={href('/')}>Home</a></li>{nav.map((n) => <li><a href={href(n.to)}>{n.label}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="Services">
+          <h2>Services</h2>
+          <ul>{services.map((s) => <li><a href={href(`/services/#${s.id}`)}>{s.title}</a></li>)}</ul>
+        </nav>
+        <div>
+          <h2>Visit</h2>
+          <address>
+            <a href={business.links.directions} rel="noopener" target="_blank">{business.street}<br />{business.city}, {business.region} {business.zip}</a>
+            <a href={business.tel}>{business.phone}</a>
+          </address>
+          <p class="footer-hours">Mon to Fri, 9 AM to 6 PM<br />Saturday, 10 AM to 6 PM<br />Sunday, closed</p>
+        </div>
+      </div>
+      <div class="wrap footer-base">
+        <p>&copy; {new Date().getFullYear()} Rob's Tires</p>
+        <p class="concept">Independent design concept. This is not the official website of Rob's Tires, and the business has not approved it.</p>
+        <p>Website by <a href={studio.url} rel="noopener" target="_blank">{studio.name}</a></p>
+      </div>
+    </footer>
+
+    <div class="action-bar" role="navigation" aria-label="Quick actions">
+      <a class="primary" href={business.tel}><Icon name="phone" size={20} />Call</a>
+      <a href={business.links.directions} rel="noopener" target="_blank"><Icon name="pin" size={20} />Directions</a>
+      <a href={href('/tire-finder/')} aria-current={page === 'finder' ? 'page' : undefined}><Icon name="tire" size={20} />Tire Finder</a>
+    </div>
+    <script>import '../scripts/site.ts';</script>
+  </body>
+</html>

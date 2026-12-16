@@ -1,0 +1,11 @@
+---
+import { week } from '../data/business';
+import { DAYS, formatSpan } from '../lib/hours';
+const order = [1, 2, 3, 4, 5, 6, 0];
+---
+<table class="hours">
+  <caption class="sr">Opening hours</caption>
+  <tbody>
+    {order.map((d) => <tr data-day={d}><th scope="row">{DAYS[d]}</th><td>{formatSpan(week[d])}</td></tr>)}
+  </tbody>
+</table>

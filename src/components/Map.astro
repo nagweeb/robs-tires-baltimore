@@ -1,0 +1,6 @@
+---
+import { business, fullAddress } from '../data/business';
+---
+<div class="map">
+  <iframe src={business.links.embed} title={`Map showing ${business.name}, ${fullAddress}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+</div>

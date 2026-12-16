@@ -1,0 +1,21 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import tread from '../assets/img/tread.jpg';
+import { business } from '../data/business';
+import { href } from '../lib/site';
+---
+<Base title="Page not found | Rob's Tires" description="That page is not here. Find tires, hours and directions for Rob's Tires in Baltimore.">
+  <section class="page-head" style="min-height:calc(100svh - var(--head))">
+    <Picture src={tread} alt="" formats={['avif', 'webp']} widths={[700, 1200, 1800]} sizes="100vw" quality={62} loading="eager" />
+    <div class="wrap">
+      <h1 class="display h-xl">Wrong turn.</h1>
+      <p class="lead">That page is not here. The shop still is, at {business.street}.</p>
+      <div class="btn-row" style="margin-top:32px">
+        <a class="btn btn-red" href={href('/')}>Go to the homepage</a>
+        <a class="btn btn-line" href={business.tel}><Icon name="phone" />Call {business.phone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
